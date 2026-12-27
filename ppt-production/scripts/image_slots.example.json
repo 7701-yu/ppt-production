@@ -1,0 +1,23 @@
+{
+  "deck": "Gate3_AI在中国医院_5min_v3_beautify.pptx",
+  "slots": [
+    {
+      "slide": 0,
+      "role": "cover",
+      "asset": "images/scene/or_room_horizontal.jpg",
+      "frame": [0, 0, 1280, 720],
+      "opacity": 0.12,
+      "z": "back",
+      "caption": ""
+    },
+    {
+      "slide": 7,
+      "role": "closing",
+      "asset": "images/scene/or_room_vertical_cover.jpg",
+      "frame": [0, 0, 700, 720],
+      "opacity": 0.25,
+      "z": "above-first",
+      "caption": ""
+    }
+  ]
+}
