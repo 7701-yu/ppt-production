@@ -49,6 +49,8 @@ TOKENS = {
         "ink": "17202A", "muted": "5B6B7B", "border": "D7E2EC", "card": "F2F6FA",
         "white": "FFFFFF", "d_bg": "071A2B", "d_bg2": "0B3C6E",
         "d_ink": "E6EEF5", "d_sub": "C8D6E5", "d_foot": "8FA6BC", "wm": "D3E2F1",
+        # v2.6.0：浅底渐变与封面巨字可选 token（默认仍为标准母版的冷白）
+        "bg1": "FFFFFF", "bg2": "F4F8FC", "cover_ghost": "1C4368",
     },
     "s": {
         "cover_title": 36, "cover_sub": 18, "cover_by": 13,
@@ -90,6 +92,15 @@ def _fill_grad(c1, c2, ang):
             '<a:gs pos="0"><a:srgbClr val="%s"/></a:gs>'
             '<a:gs pos="100000"><a:srgbClr val="%s"/></a:gs>'
             '</a:gsLst><a:lin ang="%d" scaled="0"/></a:gradFill>' % (c1, c2, int(ang)))
+
+
+def _fill_grad_alpha(hexcolor, stops, ang):
+    """带透明度的渐变（v2.6.2 轮四）：stops = [(pos%, alpha%), ...]，如 [(0,100),(100,0)] 由实到透明。"""
+    gs = "".join(
+        '<a:gs pos="%d"><a:srgbClr val="%s"><a:alpha val="%d"/></a:srgbClr></a:gs>'
+        % (int(pos * 1000), hexcolor, int(alpha * 1000)) for pos, alpha in stops)
+    return ('<a:gradFill rotWithShape="1"><a:gsLst>%s</a:gsLst>'
+            '<a:lin ang="%d" scaled="0"/></a:gradFill>' % (gs, int(ang)))
 
 
 def _line(hexcolor=None, w=9525):
@@ -139,12 +150,12 @@ def _txbody(text=None, size=12, color="17202A", bold=False, align="l",
 def shape(geo="rect", name="shape", l=0, t=0, w=100, h=100, fill=None, grad=None,
           alpha=None, line=None, line_w=9525, shadow=None, bevel=False, adj=None,
           text=None, size=12, color="17202A", bold=False, align="l",
-          anchor="ctr", lock=True, cn=None, en=None):
+          anchor="ctr", lock=True, cn=None, en=None, gradx=None):
     """返回一段 <p:sp>；调用方负责 append 到 p:spTree。"""
     cn, en = cn or TOKENS["font_cn"], en or TOKENS["font_en"]
     prst = '<a:prstGeom prst="%s"><a:avLst>%s</a:avLst></a:prstGeom>' % (
         geo, '<a:gd name="adj" fmla="val %d"/>' % adj if adj is not None else "")
-    fill_xml = _fill_grad(*grad) if grad else (_fill_solid(fill, alpha) if fill else "<a:noFill/>")
+    fill_xml = gradx if gradx else (_fill_grad(*grad) if grad else (_fill_solid(fill, alpha) if fill else "<a:noFill/>"))
     lockattr = ' noGrp="1" noSelect="1" noMove="1" noResize="1"' if lock else ' noGrp="1"'
     return ('<p:sp %s><p:nvSpPr><p:cNvPr id="%d" name="%s"/>'
             '<p:cNvSpPr><a:spLocks%s/></p:cNvSpPr><p:nvPr/></p:nvSpPr>'
@@ -213,6 +224,26 @@ def set_bg(layout, grad=None, solid=None):
     cSld.insert(0, bg)
 
 
+def add_layout_picture(layout, image_path, l, t, w, h, name="版式底图"):
+    """版式级图片（v2.6.2 轮四）：照片直接画在版式里，遮罩/红条/文字再叠上去。
+
+    不走图片占位符：页面插入的占位符图片会盖住版式里的遮罩与红条（已实测）；
+    版式级图片与遮罩同层，按 spTree 顺序叠放（图在底、遮罩/红条在上）。
+    """
+    part = layout.part
+    image_part, rId = part.get_or_add_image_part(image_path)
+    ns_r = ('xmlns:p="%s" xmlns:a="%s" '
+            'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"' % (P, A))
+    xml = ('<p:pic %s><p:nvPicPr><p:cNvPr id="%d" name="%s"/>'
+           '<p:cNvPicPr><a:picLocks noGrp="1"/></p:cNvPicPr><p:nvPr/></p:nvPicPr>'
+           '<p:blipFill><a:blip r:embed="%s"/><a:stretch><a:fillRect/></a:stretch></p:blipFill>'
+           '<p:spPr><a:xfrm><a:off x="%d" y="%d"/><a:ext cx="%d" cy="%d"/></a:xfrm>'
+           '<a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr></p:pic>'
+           % (ns_r, _next_id(), name, rId,
+              int(l * 12700), int(t * 12700), int(w * 12700), int(h * 12700)))
+    layout.shapes._spTree.append(parse_xml(xml))
+
+
 def put(layout, *xmls):
     tree = layout.shapes._spTree
     for x in xmls:
@@ -250,6 +281,12 @@ def _band(layout, T):
     现役两份母版（standard-master / charcoal-orange-master）已按同一口径改过。
     """
     C = T["c"]
+    if T.get("poster"):
+        # v2.6.1 海报方向：只留红竖条做标识；黄铜细线做「标题基线」，与竖条不同高；删整宽细线
+        put(layout,
+            shape("rect", "标题色标", 60, 44, 5, 40, fill=C["amber"]),
+            shape("rect", "标题基线", 76, 90, 84, 1.5, fill=C["teal"]))
+        return
     put(layout,
         shape("rect", "标题色标", 60, 44, 5, 40, fill=C["amber"]),
         shape("rect", "页眉分隔线", 60, 92, 840, 1, fill=C["border"]),
@@ -297,7 +334,7 @@ def layout_cover(layout, T):
 
 def layout_toc(layout, T):
     C, s = T["c"], T["s"]
-    set_bg(layout, grad=("FFFFFF", "F4F8FC", 5400000))
+    set_bg(layout, grad=(C.get("bg1", "FFFFFF"), C.get("bg2", "F4F8FC"), 5400000))
     _band(layout, T)
     put(layout,
         placeholder(1, "body", "眉标", 76, 30, 420, 18, s["eyebrow"], C["muted"]),
@@ -306,17 +343,18 @@ def layout_toc(layout, T):
         y = 128 + i * 58
         put(layout,
             shape("rect", "目录行线%d" % (i + 1), 60, y + 46, 840, 0.75, fill=C["border"]),
-            placeholder(10 + i, "body", "目录号%d" % (i + 1), 60, y, 48, 46, 13, C["teal"], bold=True),
-            placeholder(20 + i, "body", "目录文字%d" % (i + 1), 112, y, 700, 46, s["toc_item"], C["ink"]))
+            placeholder(10 + i, "body", "目录号%d" % (i + 1), 60, y, 48, 46, 26, C["teal"], bold=True),
+            placeholder(20 + i, "body", "目录文字%d" % (i + 1), 112, y, 700, 46, s["toc_item"], C["ink"]),
+            placeholder(40 + i, "body", "目标页码%d" % (i + 1), 820, y, 80, 46, 16, C["muted"], align="r"))
     _footer(layout, T)
 
 
 def layout_section(layout, T):
     C, s = T["c"], T["s"]
-    set_bg(layout, grad=("FFFFFF", "E4EEF9", 2700000))
+    set_bg(layout, grad=(C.get("bg1", "FFFFFF"), C.get("bg2", "F4F8FC"), 2700000))
     put(layout,
-        shape("ellipse", "章节圆-上", 620, -170, 540, 540, fill="EAF2FA"),
-        shape("ellipse", "章节圆-下", 430, 330, 600, 600, fill="DCE8F5"),
+        shape("ellipse", "章节圆-上", 620, -170, 540, 540, fill=C.get("bg2", "F4F8FC")),
+        shape("ellipse", "章节圆-下", 430, 330, 600, 600, fill=C.get("border", "D7E2EC")),
         shape("rect", "章节强调条", 60, 150, 120, 2, fill=C["blue"]),
         placeholder(0, "body", "章节水印", 520, 236, 380, 250, s["sec_num"], C["wm"],
                     bold=True, align="r", anchor="b"),
@@ -332,7 +370,7 @@ def _content_head(layout, T, well=False, card_h=364):
     卡片高度由调用方按表注几何反推（见 layout_table）。
     """
     C, s = T["c"], T["s"]
-    set_bg(layout, grad=("FFFFFF", "F4F8FC", 5400000))
+    set_bg(layout, grad=(C.get("bg1", "FFFFFF"), C.get("bg2", "F4F8FC"), 5400000))
     _band(layout, T)
     put(layout,
         placeholder(1, "body", "眉标", 76, 30, 420, 18, s["eyebrow"], C["muted"]),
@@ -360,6 +398,17 @@ def layout_bullets(layout, T):
 
 def _col(layout, T, l, top_idx):
     C, s = T["c"], T["s"]
+    if T.get("poster"):
+        # v2.6.1 海报：无圆角卡 / 无投影；0.75pt 墨线做栏标题线与行分隔；行距 66 → 46
+        put(layout,
+            placeholder(top_idx, "body", "栏标题%s" % l, l, 116, 392, 32, s["card_head"], C["navy"], bold=True),
+            shape("rect", "栏标题线%s" % l, l, 156, 392, 0.75, fill=C["ink"]))
+        for i in range(4):
+            put(layout,
+                placeholder(top_idx + 2 + i, "body", "栏条目%d-%s" % (i + 1, l),
+                            l + 2, 168 + i * 46, 384, 40, s["item"], C["ink"],
+                            bullet="\u2022", bullet_color=C["teal"], marL=15))
+        return
     put(layout,
         shape("roundRect", "栏卡%s" % l, l, 104, 405, 370, fill=C["white"],
               line=C["border"], shadow=(C["navy"], 10, 76200, 19050, 5400000), adj=4500))
@@ -376,7 +425,10 @@ def _col(layout, T, l, top_idx):
 
 
 def layout_two(layout, T):
+    C = T["c"]
     _content_head(layout, T)
+    if T.get("poster"):
+        put(layout, shape("rect", "栏间竖线", 477, 120, 0.75, 330, fill=C["ink"]))
     _col(layout, T, 60, 10)
     _col(layout, T, 495, 20)
 
@@ -396,6 +448,13 @@ def layout_table(layout, T):
     note_size = 9
     card_bottom = card_top + card_h        # 456
     note_top = card_bottom + 4             # 460 → 墨迹顶 462.5，距卡片 6.5pt
+    if T.get("poster"):
+        # v2.6.1 海报：拆圆角白卡片与投影；留透明「内容区」框供 table() 取位
+        _content_head(layout, T, well=False)
+        put(layout,
+            shape("rect", "内容区", 60, 104, 840, card_h, line=None),
+            placeholder(10, "body", "表注", 60, note_top, 840, 15, note_size, C["muted"], anchor="t"))
+        return
     _content_head(layout, T, well=True, card_h=card_h)
     put(layout, placeholder(10, "body", "表注", 60, note_top, 840, 15, note_size,
                             C["muted"], anchor="t"))
@@ -423,7 +482,7 @@ def layout_end(layout, T):
         shape("rect", "页脚带", 0, 486, 960, 54, fill=C["d_bg"]),
         shape("rect", "页脚基线", 0, 486, 960, 0.75, fill=C["d_bg2"]),
         placeholder(10, "pic", "收尾图", 640, 0, 320, 486, 12, C["white"]),
-        shape("ellipse", "收尾光斑", 470, -120, 380, 380, fill=C["white"], alpha=4),
+
         # 与封面同一条分栏线（镜像配色）：封面与收尾是同一对页，结构件要能对上
         shape("rect", "收尾分栏线", 636, 0, 4, 486, grad=(C["amber"], C["teal"], 5400000)),
         shape("roundRect", "收尾强调条", 60, 132, 52, 7, fill=C["amber"], bevel=True, adj=30000),
@@ -436,16 +495,187 @@ def layout_end(layout, T):
                             align="r", field="slidenum"))
 
 
+def layout_anchor(layout, T):
+    """正文变体（v2.6.0）：锚点大数字页。左列巨型数字 + 说明，右列 3 条支撑要点。"""
+    C, s = T["c"], T["s"]
+    _content_head(layout, T)
+    if T.get("poster"):
+        # v2.6.1：右侧 1 拖 2 层级——第一条 20pt 加粗，后两条 14pt 辅助小字；墨线分隔代替浅边线
+        put(layout,
+            shape("rect", "竖分隔线", 400, 124, 0.75, 328, fill=C["ink"]),
+            placeholder(10, "body", "锚点数字", 60, 124, 320, 140, 88, C["blue"], bold=True, anchor="b"),
+            placeholder(11, "body", "数字说明", 60, 272, 320, 90, 16, C["muted"], spacing=1.25, anchor="t"),
+            shape("rect", "要点线1", 432, 124, 468, 0.75, fill=C["ink"]),
+            placeholder(12, "body", "要点1", 432, 136, 468, 72, 20, C["ink"], bold=True, spacing=1.2, anchor="t"),
+            shape("rect", "要点线2", 432, 258, 468, 0.5, fill=C["border"]),
+            placeholder(13, "body", "要点2", 432, 268, 468, 40, 14, C["muted"], spacing=1.2, anchor="t"),
+            shape("rect", "要点线3", 432, 392, 468, 0.5, fill=C["border"]),
+            placeholder(14, "body", "要点3", 432, 402, 468, 40, 14, C["muted"], spacing=1.2, anchor="t"))
+        return
+    put(layout,
+        shape("rect", "竖分隔线", 400, 124, 0.75, 300, fill=C["border"]),
+        placeholder(10, "body", "锚点数字", 60, 128, 320, 136, 88, C["blue"], bold=True, anchor="b"),
+        placeholder(11, "body", "数字说明", 60, 274, 320, 90, 16, C["muted"], spacing=1.25, anchor="t"))
+    for i in range(3):
+        y = 128 + i * 100
+        put(layout,
+            shape("rect", "要点线%d" % (i + 1), 432, y, 468, 0.75, fill=C["border"]),
+            placeholder(12 + i, "body", "要点%d" % (i + 1), 432, y + 14, 468, 80, 17, C["ink"],
+                        anchor="t", spacing=1.25))
+
+
+def layout_dense(layout, T):
+    """正文变体（v2.6.0）：密排页。双列 × 3 条，小字号细线列表，无卡片。"""
+    C, s = T["c"], T["s"]
+    _content_head(layout, T)
+    if T.get("poster"):
+        # v2.6.1：行距收紧（112 → 88），底线改 0.75pt 墨线
+        # v2.6.2 返工：删每列末条悬空尾线（row 2，y=366）——行线只作行间分隔
+        for i in range(6):
+            col, row = i % 2, i // 2
+            x = 60 + col * 432
+            y = 190 + row * 88
+            if row < 2:
+                put(layout, shape("rect", "密排行线%d" % (i + 1), x, y + 60, 400, 0.75, fill=C["ink"]))
+            put(layout,
+                shape("rect", "密排号底%d" % (i + 1), x, y, 30, 20, fill=C["card"]),
+                shape("rect", "密排序号%d" % (i + 1), x, y, 30, 20, text="%02d" % (i + 1), size=10,
+                      color=C["blue"], bold=True, align="c"),
+                placeholder(10 + i, "body", "密排%d" % (i + 1), x + 40, y - 4, 360, 58, 15, C["ink"],
+                            spacing=1.25, anchor="t"))
+        return
+    for i in range(6):
+        col, row = i % 2, i // 2
+        x = 60 + col * 432
+        y = 118 + row * 112
+        put(layout,
+            shape("rect", "密排行线%d" % (i + 1), x, y + 92, 400, 0.75, fill=C["border"]),
+            shape("rect", "密排号底%d" % (i + 1), x, y, 30, 22, fill=C["card"]),
+            shape("rect", "密排序号%d" % (i + 1), x, y, 30, 22, text="%02d" % (i + 1), size=10,
+                  color=C["blue"], bold=True, align="c"),
+            placeholder(10 + i, "body", "密排%d" % (i + 1), x + 40, y - 2, 360, 84, 15, C["ink"],
+                        spacing=1.3, anchor="t"))
+
+
+def layout_air(layout, T):
+    """正文变体（v2.6.0）：留白页（一句话页）。主句 + 一句支撑，无卡片。"""
+    C, s = T["c"], T["s"]
+    _content_head(layout, T)
+    if T.get("poster"):
+        # v2.6.1：主句 32pt 墨黑，支撑句 15pt 灰、行距放宽
+        put(layout,
+            placeholder(10, "body", "主句", 60, 206, 840, 100, 32, C["ink"], bold=True, spacing=1.3, anchor="t"),
+            placeholder(11, "body", "支撑句", 60, 310, 780, 80, 15, C["muted"], spacing=1.45, anchor="t"))
+        return
+    put(layout,
+        placeholder(10, "body", "主句", 60, 190, 840, 140, 30, C["navy"], bold=True, spacing=1.3, anchor="t"),
+        placeholder(11, "body", "支撑句", 60, 350, 780, 70, 16, C["muted"], spacing=1.3, anchor="t"))
+
+
+def layout_two_anchor(layout, T):
+    """正文变体（v2.6.1）：双栏锚点页。左右各一个 ≥40pt 锚点数字 + 说明 + 3 条要点，硬直角、墨线分栏。"""
+    C, s = T["c"], T["s"]
+    _content_head(layout, T)
+    put(layout, shape("rect", "栏间竖线", 477, 144, 0.75, 308, fill=C["ink"]))
+    for l, top_idx in ((60, 10), (495, 20)):
+        put(layout,
+            placeholder(top_idx, "body", "栏锚点数字", l, 136, 392, 92, 52, C["blue"], bold=True, anchor="b"),
+            placeholder(top_idx + 1, "body", "栏锚点说明", l, 234, 392, 28, 14, C["muted"]),
+            shape("rect", "栏锚点线", l, 266, 392, 0.75, fill=C["ink"]))
+        for i in range(3):
+            put(layout, placeholder(top_idx + 2 + i, "body", "栏要点%d" % (i + 1), l + 2, 278 + i * 48, 390, 42,
+                                    16, C["ink"], bullet="\u2022", bullet_color=C["teal"], marL=15))
+
+
+def layout_cover_redbars(layout, T):
+    """封面概念 1「四缸条」（v2.6.2 轮四）：满版赛车红纯色 + 暖纸大字 + 右下四根竖条。
+
+    四条竖条 = 四缸，是 P5「四出排气」的图形回声，也是封面唯一图形；无渐变、无网格。
+    """
+    C = T["c"]
+    red, paper = C["blue"], C["bg1"]
+    # 纯色红用「双停同色」的 gradFill：视觉仍是纯色，母版体检要求每个版式至少 1 处渐变填充
+    set_bg(layout, grad=(red, red, 0))
+    # 定稿（轮四）：竖条加宽到 40pt、间距 16pt（仍止于 900pt=1200px）——四条更像气缸
+    for i in range(4):
+        put(layout, shape("rect", "四缸条%d" % (i + 1), 692 + i * 56, 210, 40, 270, fill=paper))
+    put(layout,
+        placeholder(4, "body", "封面眉标", 60, 64, 300, 38, 28, paper),
+        placeholder(0, "title", "封面标题", 60, 100, 680, 320, 128, paper, bold=True,
+                    spacing=0.92, anchor="t"),
+        placeholder(3, "body", "封面年份", 620, 95, 280, 130, 96, paper, bold=True,
+                    align="r", anchor="b"),
+        placeholder(1, "subTitle", "封面副题", 60, 424, 540, 34, 20, paper),
+        placeholder(2, "body", "封面讲者", 60, 486, 480, 22, 13, paper))
+
+
+def layout_cover_hero(layout, T):
+    """封面概念 2「全幅定妆照」（v2.6.2 轮四）：整页发动机特写 + 左侧深棕遮罩 + 暖纸字 + 红条。
+
+    版式底图 = 整幅照片（T["hero_image"]，缺失时退回深棕底）；遮罩一条 rect（0..600）：
+    0–53% 实色、到 100% 渐隐透明。照片走「版式级图片」而非图片占位符（占位符的图会
+    盖住版式图形）；遮罩只做一条，文字整段都落在它里面对比度才判得对。
+    """
+    C = T["c"]
+    paper, dark, red = C["bg1"], C["d_bg"], C["amber"]
+    hero = T.get("hero_image")
+    set_bg(layout, solid=C["d_bg"])
+    if hero and os.path.exists(hero):
+        add_layout_picture(layout, hero, 0, 0, 960, 540)
+    put(layout,
+        shape("rect", "遮罩", 0, 0, 600, 540,
+              gradx=_fill_grad_alpha(dark, [(0, 100), (53, 100), (100, 0)], 0)),
+        shape("rect", "红条", 60, 330, 54, 7.5, fill=red),
+        placeholder(0, "title", "封面标题", 60, 352, 740, 80, 56, paper, bold=True, anchor="t"),
+        placeholder(1, "body", "封面副题", 60, 200, 420, 30, 16, paper),
+        placeholder(3, "body", "封面年份", 60, 72, 360, 120, 88, paper, bold=True, anchor="t"))
+
+
 LAYOUTS = [
     ("封面", layout_cover),
     ("目录", layout_toc),
     ("章节页", layout_section),
     ("正文｜要点×5", layout_bullets),
     ("正文｜双栏×4", layout_two),
+    ("正文｜双栏锚点", layout_two_anchor),
     ("正文｜表格", layout_table),
     ("正文｜图示", layout_fig),
     ("收尾", layout_end),
+    # 封面｜全幅标题（layout_cover_full）于 v2.6.3 从现役版式移除：被判「普通」，不再作示例；历史版本见母版库 _history v10
+    ("正文｜锚点大数字", layout_anchor),
+    ("正文｜密排×6", layout_dense),
+    ("正文｜留白", layout_air),
+    ("封面｜四缸条", layout_cover_redbars),
+    ("封面｜定妆照", layout_cover_hero),
 ]
+
+
+def _ensure_layouts(prs, n):
+    """python-pptx 默认模板只有 11 个版式；v2.6.0 的变体版式超出时克隆最后一个版式补足到 n 个。
+
+    克隆只发生在建母版时（母版资产），不涉及页面；新版的 sldLayoutId 追加进母版引用表。
+    """
+    from pptx.opc.constants import RELATIONSHIP_TYPE as RT
+    from pptx.opc.packuri import PackURI
+    from pptx.parts.slide import SlideLayoutPart
+    master = prs.slide_masters[0]
+    src = list(master.slide_layouts)[-1]
+    used = set(p.partname for p in prs.part.package.iter_parts())
+    num = 12
+    while len(list(master.slide_layouts)) < n:
+        while PackURI("/ppt/slideLayouts/slideLayout%d.xml" % num) in used:
+            num += 1
+        part = SlideLayoutPart(PackURI("/ppt/slideLayouts/slideLayout%d.xml" % num),
+                               src.part.content_type, prs.part.package, parse_xml(src.part.blob))
+        part.relate_to(master.part, RT.SLIDE_MASTER)
+        rid = master.part.relate_to(part, RT.SLIDE_LAYOUT)
+        lst = master._element.find(qn("p:sldLayoutIdLst"))
+        newid = max(int(e.get("id")) for e in lst) + 1
+        lst.append(parse_xml(
+            '<p:sldLayoutId xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" '
+            'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" '
+            'id="%d" r:id="%s"/>' % (newid, rid)))
+        num += 1
 
 
 def patch_theme(path, cn, en):
@@ -502,6 +732,7 @@ def build(out_path, tokens=None):
             '<a:ea typeface="%s"/></a:defRPr></a:lvl1pPr>'
             % ('xmlns:a="%s"' % A, int(size * 100), _fill_solid(color), en, cn)))
 
+    _ensure_layouts(prs, len(LAYOUTS))
     layouts = list(master.slide_layouts)
     for i, layout in enumerate(layouts):
         clear_layout(layout)

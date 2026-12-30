@@ -1,5 +1,137 @@
 # CHANGELOG · ppt-production
 
+## 2.6.3 / 2026-12-30
+
+**封面返工收口（CB750 方向 A）：撤回「出边」、年份整字在页内、竖排留白口径 1.15–1.6、移除旧封面、母版随仓库发布。**
+
+- **撤回「出边」**：字形 / 数字不得出边裁切（掩边、负内边距、半字出画）写入 `references/creative-director.md` 封面概念硬约束与《视觉宪法》禁用清单⑥；封面年份必须**整字在页内，距右缘 / 下缘 ≥40px**；仅装饰色块可出血。`SKILL.md`、`kernel/gate-brief.md`、`kernel/gate-sample.md` 同步。
+- **竖向留白口径**（`kernel/masters.md` §2）：**下留白大于上留白**为必须前置条件，且下/上比值落在 **1.15–1.6**（实测 P3 53/84、P5 102/120、P6 80/101 = 1.18–1.58；旧稿写的 1.2–1.6 作废）。
+- **封面版式**：新增 `封面｜四缸条`（满版赛车红 `#A8321E` + 128pt 暖纸两行标题 + 右下 4 根 40×270 竖条 / 间距 16pt / 右端 900pt + 96pt 年份右对齐 900）与 `封面｜定妆照`（版式级图片底图 `hero_image` + 单条遮罩 0..600pt（0–53% 实、100% 透明）+ 红条 54×7.5 + 88pt 年份 + 16pt 副题）；新增 helper `_fill_grad_alpha`、`add_layout_picture`、`shape(gradx=)`；tokens 加 `hero_image`。实测：版式级图形永远在页面图片占位符之下，故照片走版式级图片。
+- **移除 `封面｜全幅标题`**（v2.6.0 旧封面，细网格 + 右下大年份，用户判「普通」）：`build_master_asset.py` 删 `layout_cover_full` 与注册；现役例改写为 `封面｜四缸条` / `封面｜定妆照`（`SKILL.md`、`creative-director.md` §4-2、`gate-brief.md`、`gate-sample.md`、`masters.md`）。母版 14 版式。
+- **不普通自检**：出封面样张时，样张说明必须带一行「相对上一份稿 / 常见套路换掉了什么」（`creative-director.md` §4-7、`gate-brief.md`、`gate-sample.md`）。
+- `retro-garage-master` 升 **v11**：`MASTER_RESULT: PASS`，`_history/2026-12-30_retro-garage-master_v11.pptx`，SHA256 `CEA0F4F0789E2DEA9B314F02A56D4C3A99B6FBCC8C35E87C9578244CFE39A1C6`，库根同步。
+- **母版随仓库发布**：`ppt-production/assets/masters/retro-garage-master.pptx`（= v11）；文档写明第三方环境复制到 `~/DesignAssets/masters/` 即可。
+- CB750 定稿 `本田CB750经典机车介绍-8页-20261228-v263.pptx`：概念 1「四缸条」，副题「第一台“超级摩托”」（去重 1969），竖条 40/16；audit clean、aesthetic_check H=0/S=0，质检复验通过。
+- `SKILL.md` 标题升 v2.6.3；合并 v2.6.2 轮一–轮四（收尾光斑删除、目录号 26pt + 目标页码、鬼影 `#805242`、尾线 / 引线删除、轮三竖向分布收口）。
+
+## 2.6.2 / 2026-12-30
+
+**质检必须修 1–3 返工（CB750 方向 A）：收尾光斑删除、封面年份出边加对比度、目录改版式。**
+
+- `scripts/build_master_asset.py`：`layout_end` 删「收尾光斑」（白 alpha=4 椭圆，禁用清单③）→ 收尾版式图形 4 个、无光斑；`layout_cover_full` 年份 bleed rIns -420000 → -762000（≈33pt→60pt 右缘出边；轮二实测 60pt 切出残笔，已收到 -609600 ≈48pt，见下；验收以目视判定为准，勿照 pt 数调回）；`layout_toc` 目录号 13→26pt 粗体 + 新增右栏目标页码占位 idx 40–45（16pt，避让页脚 idx 30/31）。
+- 封面鬼影 `cover_ghost` `#6B4530`→`#805242`（对亮端 2.29:1、对暗端 2.84:1，≥2.0:1 且留余量）。
+- `retro-garage-master` 升 v4：`MASTER_RESULT: PASS`，归档 `_history/2026-12-30_retro-garage-master_v4.pptx`，SHA256 `BE34E7EA5F6605CFC005DCCA721C633AB2F371021CCA486787DAF198BFF60667`；库根已同步并复核哈希一致。
+- `_work/creative.md`：封面规格行改 `#805242` / 2.29:1 / 出边改为目视判定（右缘 20px 内无字形残笔，末位数字整字出现在画面内或整字退出；出边须切掉完整笔画段，不得只削掉笔画边角），不再写 pt 数；P2 行改「目录号 26pt + 右栏目标页码 P3–P8」；标题行升 v2.6.2 修订（质检必须修 1–3）。
+- `SKILL.md` 标题升 v2.6.2；`build_deck.py` 加 P3–P8 目录目标页码写入，输出文件名 v262。
+- CB750 v262 稿：重 build/渲染/质检（已完成，8页 audit clean, H=0/S=0）
+  - `build_master_asset.py` 三处改：删 `正文｜密排×6` 每列末条悬空尾线（y=366）；删 `封面｜全幅标题` 与正文版式「黄铜引线」（96×2）；`layout_cover_full` rIns -762000→-609600（≈48pt；验收口径：右缘 20px 内无字形残笔，末位数字整字出现在画面内或整字退出）。
+  - retro-garage-master 升 v5：`MASTER_RESULT: PASS`，归档 `_history/2026-12-30_retro-garage-master_v5.pptx`，SHA256 `06FDD80909036283A973009666C2311CC579B40E593BFF1EC2D412E434BB5B7A`，库根同步。
+  - aesthetic_check：H=0/S=0，8页结构检查通过。
+  - 轮三（竖向分布收口，治「重上轻下」）：`锚点`要点2/3 下移（y=268/402，线 258/392，竖线高 328）；`密排`行起 130→190（行距 88 不变）；`留白`主句 190→206（框高 100）、支撑句 360→310；`双栏锚点`整体 +20（数字 136、说明 234、线 266、要点 278、竖线 144/308）。
+  - 轮三母版：retro-garage-master 升 v6：`MASTER_RESULT: PASS`，归档 `_history/2026-12-30_retro-garage-master_v6.pptx`，SHA256 `A64716EE3491D40A61514EC24D631B7D645AA11F1CB3BF58C21799DA0C2E7B9B`，库根同步；v262 重 build/渲染：audit clean，aesthetic_check H=0/S=0。
+- 轮四（封面返工，v2.6.2）：
+  - 撤回出边：「年份整字出画」判定作废（用户不接受封面年份被裁）；封面年份必须整字在页内、距右/下缘 ≥40px。`build_master_asset.py` `layout_cover_full`（poster）去掉 rIns -609600，年份框 (600,300,360,150)→(570,300,360,150)。
+  - 新增两个封面版式：`封面｜四缸条`（满版赛车红 `#A8321E` + 128pt 两行标题 + 4 根 40×270 竖条（间距 16pt） + 96pt 年份右对齐 900）与 `封面｜定妆照`（版式级图片底图 `hero_image` + 遮罩 0..600pt（0–53% 实、100% 透明）+ 红条 54×7.5 + 88pt 年份 + 16pt 副题）。新增 helper：`_fill_grad_alpha`、`add_layout_picture`；`shape()` 加 `gradx`；tokens 加 `hero_image`。
+  - 关键实测：版式级图形永远在页面图片占位符之下（ztest 实测），所以概念 2 的照片走版式级图片，不走图片占位符。
+  - retro-garage-master 升 v7→v8→v9→v10（v7 两段遮罩触发 aesthetic_check 压线/对比度 H；v8 改单条遮罩；v9 撤回出边；v10 四缸条竖条 30→40pt、间距 12→16pt）：当前 v10，`MASTER_RESULT: PASS`，`_history/2026-12-30_retro-garage-master_v10.pptx`，SHA256 `5723C1D88D1CE4245A2E96BB2A19A7DDEC387E58F546B9C7B188745AC3955231`，库根同步哈希一致。
+  - 封面样张：`…-cover1.pptx`（四缸条）/ `…-cover2.pptx`（定妆照），P2–P8 像素与 v262 一致；audit clean；aesthetic_check H=0/S=0；渲染 `_work/render_cover1|cover2`。
+  - 定稿（用户选概念 1 四缸条）：副题「第一台“超级摩托”」（去掉与年份重复的 1969），竖条 40/16；出稿 `本田CB750经典机车介绍-8页-20261228-v263.pptx`（8 页，audit clean，aesthetic_check H=0/S=0，渲染 `_work/render_v263`）；v263 与 cover1 逐像素比对除 P1（副题）与 P4（表格抗锯齿差异、目视一致）外 P2/P3/P5/P6/P7/P8 一致。
+  - creative.md：视觉宪法修订（禁⑥字形不得出页；年份整字在页内 ≥40px；删出边表述）+ 记两个封面概念。
+
+## 2.6.1 / 2026-12-30
+
+**方向卡可验收化 + 海报方向返工（CB750 方向 A）。**
+
+- `references/creative-director.md`：方向卡必带《视觉宪法》（字族与字重阶梯、色板占比 60/30/10、禁用清单：圆角 ≥4pt 卡片 / 投影 / 题材无关圆斑等）；情绪板必须可溯源（URL / 素材 id / 本机路径，或「拟用自产图，待补」）；每个方向写明落点母版，不得落不了地（B/C 改成可执行的新方向：`monochrome-archive` / `showa-poster`，见 `_work/creative.md`）。
+- `kernel/qa-check.md` §9 加《视觉宪法》逐项打勾与禁用清单核对（出现禁用元素即使 H/S=0 也不合格）。
+- `scripts/build_master_asset.py`：加 `T["poster"]` 分支——`_band` 只留红竖条 + 黄铜标题基线（删整宽细线）；`layout_cover_full` 去柔焦圆斑改 8% 细网格、标题 56pt、年份 96pt + 负 rIns 出边 bleed；`layout_anchor` 右侧 1 拖 2（20pt / 14pt）；`layout_dense` 行距 112→88；`_col`/`layout_two`、`layout_table` 去圆角卡片与投影（硬直角 + 0.75pt 墨线）；新增 `layout_two_anchor`（正文｜双栏锚点，两栏各 52pt 锚点数字）。
+- `retro-garage-master` 升 v3（13 版式）：`MASTER_RESULT: PASS`，归档 `_history/2026-12-30_retro-garage-master_v3.pptx`，SHA256 `2C03FDFB7674BE731F601F3D3CD6FFE83B44314524CE70667C6184DB779D3256`；库根同步。
+- CB750 返工稿（v261）：按方向卡返工 P1 / P3 右侧 / P4 / P5 / P6 / P7 与页眉；P2 目录、P8 收尾内容未动（页眉随母版变）。`aesthetic_check.py` H=0 / S=0；`audit()` clean；WPS 8 页逐页看过。
+
+## 2.6.0 / 2026-12-30
+
+**创意与去同质化：新增「创意方向」关口（创意总监），母版选择去默认化，封面同母版 2 种构图，正文新增 3 个变体版式，美化 pass 增加正向判据 P1–P4；新母版 `retro-garage-master`（12 版式）。不改 8 类硬闸门。**
+
+### 1. 创意方向关口（创意总监）
+
+- 在场景定义（Step 0 / Gate 0）与选母版之间新增 **Step 0.5 创意方向**：由创意总监（角色见 `references/creative-director.md`，不绑定模型；独立 Bot 或主线换角色皆可）固定交三样：**2–3 个方向卡**（气质一句话 + 每方向 2 张情绪板 + 这册三时刻）、**每个方向的封面概念**（构图草图 + 主色 + 一句主张）、**该方向正文版式变化草案**（锚点 / 密排 / 留白各怎么用）。落 `_work/creative.md`。
+- 硬规则：没有方向卡不进母版选择；封面必须从方向卡里选一版出样张；每册相对上一稿至少换一个方向特征（母版 / 封面构图 / 强调色），brief 写一行「本册 vs 上一稿换了什么」；相邻页不得同一版式。
+- 落点：`SKILL.md`（流程地图 Step 0.5、创意方向关口）、`references/creative-director.md`（新增）、`kernel/gate-brief.md`、`kernel/gate-sample.md`、`kernel/qa-check.md` §9、`kernel/render-qa.md` §3.2。
+
+### 2. 母版选择去默认化
+
+- 场景定义第 6 维、Gate 1 方向卡、`kernel/masters.md` §1 都不再有「默认 `standard-master`」：先给 **2 个候选母版**（各一句气质）+ 「新建项目专用母版」选项 + 推荐，由用户定，选定写进 `scene.md`。
+- 现役四份：`standard-master`（冷白通用）、`charcoal-orange-master`（炭黑橙）、`midcentury-walnut-master`（暖胡桃）、`retro-garage-master`（暖纸 + 赛车红 + 黄铜，复古机械）。
+- 落点：`SKILL.md`、`kernel/scene-derivation.md`（第 6 维 + scene.md 模板）、`kernel/masters.md`、`kernel/gate-brief.md`、`kernel/styles/_index.md`、`references/scene-derive.md`。
+
+### 3. 封面分叉与正文版式变体
+
+- `scripts/build_master_asset.py`：新增 4 个变体版式 + `_ensure_layouts()`（默认 11 版式不够时克隆补齐第 12 个）；`TOKENS` 加 `bg1` / `bg2` / `cover_ghost`，`_content_head` / `layout_toc` / `layout_section` 背景改读 token（默认值仍为标准母版冷白，旧调用不受影响）。
+  - **封面｜全幅标题**：无图位、深色满幅、强调条 + 大号年份占位；与 `封面`（右图分栏）是同一母版两种构图。
+  - **正文｜锚点大数字**：左巨型数字 + 说明，右 3 条支撑要点（细线分隔，无卡片）。
+  - **正文｜密排×6**：双列 × 3 条小字号细线列表（编号块 + 底线）。
+  - **正文｜留白**：主句 + 一句支撑，呼吸页。
+- 新母版 `retro-garage-master`（v1）：`verify_master_inheritance.py` 四项全 PASS（含 WPS 渲染对照：改版式只影响目标页）→ `archive_master.py` 归档到 `_history/2026-12-30_retro-garage-master_v1.pptx` 并登记 INDEX → 库根副本。SHA256 `8A0B8AC59DCD6AB0FE27FA26FD8F04A2CEDC214627B0DDAC855CCA3B5CC6A9DD`。
+- 旧三份母版不改视觉、仍 8 版式；变体由新母版承载（要变体走新建或补齐后再用）。
+
+### 4. 美化 pass 正向判据 P1–P4
+
+- `kernel/render-qa.md` 新增 §3.2：**P1 关键数字有层级**（字号或字重 + 强调色）、**P2 单页信息占幅**（内容区横向 ≥60%、纵向 ≥55%；锚点 / 留白页按主张判断）、**P3 留白有意**（不得卡片内文字只占左 40%）、**P4 变化核对**（相对上一稿换≥1 方向特征；相邻页不同版式）。
+- `kernel/asset-policy.md` §6 重写为正向要求：先看 P1–P4，再信息重构 / 换版式 → 图 → 图标；停止条件含 P1–P4 打勾。
+- `kernel/qa-check.md` 新增 §9 创意与节奏。
+
+### 5. CB750 对照试跑（同题同内容，v2.5.0 旧稿 vs v2.6.0 新流程）
+
+- 旧稿：`<用户>\Downloads\本田CB750经典机车介绍-8页-20261228.pptx`（8 页，standard-master，6 页白底卡片同一构图，P3/P7 同版式）。
+- 新稿：`retro-garage-master` + 方向卡 A「复古车库 · 机械海报」（暖纸 / 墨黑 / 赛车红 / 黄铜）+ 封面用变体 `封面｜全幅标题` + 版式序列 封面｜全幅标题 → 目录 → 锚点大数字 → 表格 → 密排×6 → 双栏×4 → 留白 → 收尾（相邻页不同版式）；关键数字加粗 + 赛车红（P1）；`aesthetic_check.py` H=0 / S=0；`audit()` clean；WPS 逐页渲染 8 页看过。
+- 对照产物：`<workspace>\cb750-v260\`（pptx、render PNG、creative.md、brief、ledger、delivery、对照表）。
+
+### 6. 改动文件
+
+- 技能：`SKILL.md`、`references/creative-director.md`（新增）、`kernel/scene-derivation.md`、`kernel/gate-brief.md`、`kernel/gate-sample.md`、`kernel/masters.md`、`kernel/render-qa.md`、`kernel/asset-policy.md`、`kernel/qa-check.md`、`kernel/styles/_index.md`、`references/scene-derive.md`、`scripts/build_master_asset.py`、`CHANGELOG.md`；
+- 母版库：`DesignAssets\masters\retro-garage-master.pptx`（新增）、`_history/2026-12-30_retro-garage-master_v1.pptx`、`_history/INDEX.md`；
+- 改前备份：`~/.agents/skill-backups/ppt-production-20261230-pre-v260`（v2.5.0 全量）。
+
+## 2.5.0 / 2026-12-30
+
+**体验层瘦身：轻量档改走「快路」、宿主适配与验证状态登记、封面 2 方案与项目专用母版常规化。不改 8 类硬闸门、不改母版与配色、不改脚本、不改风格叶子正文。**
+
+### 1. 轻量档 · 快路
+
+- 轻量档开工后**一屏给完**：目的预览 3 行 + 2 张封面小样 + 1 张核心内容页样张（真实素材与文案）+ ≤10 行短文字；用户一次回复同时完成文案签收、方向选择、样张签收；交付前整册贴图仍 1 次。
+- 做「预览样张」不算开工做全册；同一处只重贴一次，仍不行回完整档流程。
+- **文字标准不降**：数字进台账可溯源、事实核对、标题 / 上屏文案 / 讲稿去 AI 味调整照做；有文本子智能体走 `text-review`，没有则主线按 `references/text-subagent.md` 的提示词自查，并在交付说明标「未用子智能体审校/复核」。
+- 两项选择权归用户（执行模型给推荐、写明代价）：**母版**（复用现役母版 / 新建或定制项目专用母版）；**配图**（不用图 / 按方案配图）。
+- 落点：`SKILL.md`（签收两档、流程地图）、`kernel/gate-brief.md` §3–4、`kernel/gate-sample.md` §1、`kernel/scene-derivation.md`（第 5 维）。
+
+### 2. 宿主适配与验证状态登记
+
+- **对话内直出**：要用户签收的内容必须直接贴在对话里（图 + ≤10 行短文字），不让用户「打开本地文件看」；文件只留档。
+- **宿主能力一行**记进 `scene.md`：能写文件 ✓/✗ · 能跑 python ✓/✗ · 渲染 WPS/Office/无 · 子智能体 有/无 · 交付 pptx/在线幻灯片。
+- 无 WPS 的应用型宿主：宿主自带预览截图可作视觉证据，交付说明写「宿主预览，未经真机渲染」，不称已渲染；在线幻灯片交付写明形态差异。
+- **交付说明固定第一栏「已核验 / 未核验」**：真机渲染（是 / 否 / 降级）· 结构自检 · 母版体检 · 文本 / 视觉子智能体（做了 / 未做）· 用户看图签收。
+- **最低校验集**（任何宿主、单 Agent 都能做）：`audit()` + `aesthetic_check.py` + 逐页看图 + 新建母版时 `verify_master_inheritance.py`；子智能体质检是增强项。
+- 落点：`SKILL.md` 新增「快路、宿主与验证（v2.5.0）」、`kernel/toolchain.md` §1 + 新增 §6、`kernel/render-qa.md` §1.2、`kernel/delivery.md` §1/§3/§4、`kernel/qa-check.md` §8、`kernel/scene-derivation.md`。
+
+### 3. 封面与母版
+
+- 样张（含快路首屏）**必须给 2 个封面方案**：同一母版两种构图，或「母版默认封面 + 1 个变体」；只给一种构图不得请求签收。
+- **新建项目专用母版**成为常规选项（照旧 `MASTER_RESULT: PASS` → 归档）：复用现役母版（快、省）或为该题新建 / 定制（更贴题、多花时间）由用户定。
+- `kernel/styles/_index.md` 表新增「落点母版」列：swiss-minimal / editorial / soft-rounded / data-journalism → `standard-master`；flat-charcoal → `charcoal-orange-master`；dark-tech / blueprint / photo-editorial / ink-wash → 需新建项目母版；并写明选风格前先看落点。
+- 落点：`kernel/gate-sample.md` §1、`kernel/styles/_index.md`、`SKILL.md`、`kernel/scene-derivation.md` 第 6 维。
+
+### 4. 验证
+
+- 文档一致性自查：`SKILL.md` 流程地图 / 快路 / 宿主与验证 / 版本段；`gate-brief.md` §3–4；`gate-sample.md` §1–2；`render-qa.md` §1.2；`delivery.md`；`toolchain.md` §1/§6；`scene-derivation.md`；`styles/_index.md`；`qa-check.md` §8。
+- 未改脚本（`scripts/` 10 个文件 = 9 个脚本 + `image_slots.example.json`，哈希不变），未改母版与母版库，未改 `kernel/styles/*.md` 9 个叶子正文。
+- 纸面走查：按新流程重放 2026-12-28 本田 CB750（带技能，停在 Gate 1 文字签收）与 2026-12-29 豆包工作无技能（一轮成稿）两次记录——前者在新流程下首屏即给「目的预览 + 2 封面小样 + 1 正文样张」，不再先出文字墙。
+
+### 5. 改动文件
+
+- 技能：`SKILL.md`、`kernel/gate-brief.md`、`kernel/gate-sample.md`、`kernel/render-qa.md`、`kernel/delivery.md`、`kernel/toolchain.md`、`kernel/scene-derivation.md`、`kernel/qa-check.md`、`kernel/styles/_index.md`、`references/scene-derive.md`、`CHANGELOG.md`；
+- 发布包：`share/ppt-production/` 同步、`share/agents/scene-derive/agent.md` 同步一句快路说明、`README.md` 同步到 v2.5.0、新增 `MANIFEST-v2.5.0.txt`（移除 v2.4.1 清单）。
+- 改前备份：`~/.agents/skill-backups/ppt-production-20261230-pre-v250`（v2.4.1 全量）。
+
 ## 2.4.1 / 2026-12-28
 
 **炭黑橙母版目录号调深一档并归档 v4（对比度达标）；文档同步；README 补「来源与背景」。不改 8 类硬闸门、不改其他强调色。**

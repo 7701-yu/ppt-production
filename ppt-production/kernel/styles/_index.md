@@ -4,17 +4,19 @@
 
 ## 1. 清单（9 个）
 
-| 风格 id | 气质 | 什么时候选 | 配图倾向 |
-|---|---|---|---|
-| [swiss-minimal](swiss-minimal.md) | 网格锁定、棱角分明、留白大胆、几乎零装饰 | 结论先行的定量汇报、咨询 / 建筑 / 设计 | 插画克制；图表与原生示意图优先 |
-| [editorial](editorial.md) | 杂志式层级、细线分栏、衬线与无衬线对照 | 研究、长文分析、财经 / 新闻类 | 插画辅助；大图与引语 |
-| [soft-rounded](soft-rounded.md) | 圆角卡片、轻投影、亲和 | 课件、产品介绍、SaaS、面向大众 | 插画可分担版面 |
-| [dark-tech](dark-tech.md) | 深底、发光强调、几何精度 | 技术、AI、数据产品、发布会 | 插画克制；界面 / 示意图 |
-| [blueprint](blueprint.md) | 深色图纸底、细线稿、等轴测、技术标注 | 工程、系统说明、技术白皮书 | 线稿示意图为主 |
-| [flat-charcoal](flat-charcoal.md) | 炭黑底 + 一到两个高饱和强调 | 力量 / 活泼主题（对应 charcoal-orange 母版） | 图标与照片并重 |
-| [data-journalism](data-journalism.md) | 多栏密排、行内小图、来源行 | 证据密集页、年度数据、市场回顾 | 图表与表格主导，插画克制 |
-| [photo-editorial](photo-editorial.md) | 满版照片主导，文字只做指认 | 有高质量实拍的文化 / 品牌 / 纪实题 | 照片为骨架 |
-| [ink-wash](ink-wash.md) | 宣纸留白、墨色线条、一处印章式点缀 | 人文、中文文化、中医 / 养生、总结类 | 水墨 / 线稿；留白为主 |
+| 风格 id | 气质 | 什么时候选 | 配图倾向 | 落点母版（v2.5.0） |
+|---|---|---|---|---|
+| [swiss-minimal](swiss-minimal.md) | 网格锁定、棱角分明、留白大胆、几乎零装饰 | 结论先行的定量汇报、咨询 / 建筑 / 设计 | 插画克制；图表与原生示意图优先 | `standard-master` |
+| [editorial](editorial.md) | 杂志式层级、细线分栏、衬线与无衬线对照 | 研究、长文分析、财经 / 新闻类 | 插画辅助；大图与引语 | `standard-master` |
+| [soft-rounded](soft-rounded.md) | 圆角卡片、轻投影、亲和 | 课件、产品介绍、SaaS、面向大众 | 插画可分担版面 | `standard-master` |
+| [dark-tech](dark-tech.md) | 深底、发光强调、几何精度 | 技术、AI、数据产品、发布会 | 插画克制；界面 / 示意图 | **需新建项目母版**（深底可参考 `charcoal-orange-master` 的极性） |
+| [blueprint](blueprint.md) | 深色图纸底、细线稿、等轴测、技术标注 | 工程、系统说明、技术白皮书 | 线稿示意图为主 | **需新建项目母版** |
+| [flat-charcoal](flat-charcoal.md) | 炭黑底 + 一到两个高饱和强调 | 力量 / 活泼主题（对应 charcoal-orange 母版） | 图标与照片并重 | `charcoal-orange-master` |
+| [data-journalism](data-journalism.md) | 多栏密排、行内小图、来源行 | 证据密集页、年度数据、市场回顾 | 图表与表格主导，插画克制 | `standard-master` |
+| [photo-editorial](photo-editorial.md) | 满版照片主导，文字只做指认 | 有高质量实拍的文化 / 品牌 / 纪实题 | 照片为骨架 | **需新建项目母版**（浅底可先借 `standard-master`） |
+| [ink-wash](ink-wash.md) | 宣纸留白、墨色线条、一处印章式点缀 | 人文、中文文化、中医 / 养生、总结类 | 水墨 / 线稿；留白为主 | **需新建项目母版** |
+
+**落点母版**指该风格可直接消费的现役母版（见 `../masters.md` §1）；标「需新建」的风格当前没有现成母版——按 `../masters.md` 新建项目专用母版（`MASTER_RESULT: PASS` 后归档）。v2.6.0 起「落点母版」只是候选之一，**不再默认 `standard-master`**：母版选择给 2 个候选 + 新建选项，见 `../masters.md` §1；选风格前先看落点：没有现成母版时，**复用现役母版（可能不完全贴风格）还是为该题新建母版（更贴题，多花时间）**由用户定，执行模型给推荐并说明代价（v2.5.0）。
 
 按需读 1–2 个叶子，**不要整目录加载**。
 
