@@ -3,7 +3,7 @@ name: ppt-production
 description: 中文 PPT 全流程生产：现场生成场景定义、需求共探、文案确认、样张与方向确认、母版优先（先出母版资产，再按版式生成页面）、轻度美化、真机渲染复核。用户说“做 PPT/演示文稿/汇报/答辩/课件”时使用。🚫 不用于纯 Word/Excel、单页海报、无关排版咨询。
 ---
 
-# PPT 生产 v2.6.3
+# PPT 生产 v2.6.4
 
 把中文演示文稿当成有闸门的交付物：先冻结内容，再冻结视觉，最后才批量生成。**通用制作内核 + 每次现场生成一页场景定义**；没有固定场景包、没有场景目录、没有下拉选项。
 
@@ -62,6 +62,7 @@ description: 中文 PPT 全流程生产：现场生成场景定义、需求共�
 3. **封面从方向卡里选**：样张 / 快路首屏的 2 个封面方案必须来自方向卡里的封面概念（构图草图 + 主色 + 一句主张）；同一母版至少要有 2 种构图的封面版式（现役例：`封面` 右图分栏 / `封面｜四缸条` 满版红条 / `封面｜定妆照` 满幅照片）。**任何字形 / 数字不得出边裁切**——年份与大标题必须整字在页内、距页缘 ≥40px（仅装饰色块可出血）；`封面｜全幅标题` 是旧封面（已判「普通」、v2.6.3 从母版移除，不作示例）。
 4. **每册至少换一个方向特征**：与上一份稿相比，母版、封面构图、强调色三者至少换一个；`_work/brief.md` 写一行「本册 vs 上一稿换了什么」；没换不得进 Gate 2。
 5. **正文按信息角色换版式**：同册相邻页不得用同一版式；要点类页在 `正文｜要点×5` / `正文｜锚点大数字` / `正文｜密排×6` / `正文｜留白` 里按信息角色挑（或改用双栏 / 表格 / 图示）。
+6. **图形语义（v2.6.4）**：封面 / 版式里的图形必须能在本题材里说出指什么（「图形主语」，`creative-director.md` §3②）；主题专属图形不跨题材复用（`封面｜四缸条` = CB750 四气筒，只用于机车 / 发动机 / 机械类题）；**禁用清单不因「母版自带」豁免**；派生母版先删无关主题版式（图形和名一起删）；方向卡推荐须写气质匹配度，只因没有其他现成母版而推荐的标「现实妥协」并同时给出须新建的方向。
 
 **母版选择去默认化（v2.6.0）**：现役母版不是默认值——场景定义第 6 维与 Gate 1 必须给 2 个候选母版（各写一句气质 + 适合什么题，并附「新建项目专用母版」选项）与推荐，不再默认 `standard-master`。现役四份：`standard-master`（冷白通用）、`charcoal-orange-master`（炭黑橙；力量 / 活泼）、`midcentury-walnut-master`（暖胡桃；中古家居）、`retro-garage-master`（暖纸 + 赛车红 + 黄铜；复古机械，14 版式 = 8 基础 + 4 变体 + 2 封面概念 `封面｜四缸条` / `封面｜定妆照`）。见 `kernel/masters.md` §1。
 
@@ -71,7 +72,7 @@ description: 中文 PPT 全流程生产：现场生成场景定义、需求共�
 
 **配图是美学项**（2026-12-26 定）：配图为了美观，是否用图、用几张、什么类型在方案阶段定；不设「必须先查现成图再自绘」的硬链条。用外部图仍要核许可与署名；AI 自绘图不带文字，避免撞硬闸门 6。细则见 `kernel/asset-policy.md`。
 
-**母版唯一库与版本归档（强制，跨 Agent；2026-12-27 v2.3.1 定，v2.4.0 补路径写法与母版 v3）**：唯一母版库 `~/DesignAssets/masters`（当前用户主目录下的 `DesignAssets\masters`，Windows 即 `C:\Users\<用户名>\DesignAssets\masters`；确需改道时用环境变量 `PPT_MASTER_LIBRARY`，须用户同意），历次版本归档目录 `~/DesignAssets/masters/_history`，索引清单 `_history/INDEX.md`。**每次新建或修改母版 → `verify_master_inheritance.py` 打印 `MASTER_RESULT: PASS` → 必须运行 `scripts/archive_master.py`（或等价手工步骤）先把该版本复制进 `_history\YYYY-MM-DD_<slug>_vN.pptx` 永不覆盖并登记 INDEX，再更新库根可用母版文件与 `kernel/masters.md` §1 表**。即使项目里先用 `_work\master` / `ppt-master-out` 工作副本，也必须完成归档，不能把母版只留在某个项目、某个 Agent 的工作目录或临时目录。路径只认上述绝对库路径，不依赖某个 Agent 平台的 skill 相对路径；宿主系统没有该路径（非本机 / 远程容器 / 其他 OS）时**先停下向用户确认映射或设置，不得静默写到别处**（环境变量 `PPT_MASTER_LIBRARY` 仅在用户同意后可用）。细则见 `kernel/masters.md` §1.1、`kernel/master-first.md` §12。v2.4.0 起三份现役母版为 **v3**（封面标题 36pt / 520pt 框、13 字留 10% 余量；表注 15pt 高 / 9pt 字；收尾页页码与正文页对齐），charcoal-orange 于 v2.4.1 升 **v4**（目录号 `#FF6A3D` → `#F4501F`，20pt 大字 WCAG ≥3:1）；现役 `retro-garage-master` 为 **v11**（2026-12-30，14 版式，含封面概念 `封面｜四缸条` / `封面｜定妆照`）；**仓库随包发布现役母版** `assets/masters/retro-garage-master.pptx`（= v11）——第三方环境（如豆包）先把该文件复制到 `~/DesignAssets/masters/retro-garage-master.pptx`，再按库根路径使用；`masters.md` §1 另有三份旧母版（不在仓库内，可新建或另行获取）。容量与几何见 `kernel/masters.md` §1。
+**母版唯一库与版本归档（强制，跨 Agent；2026-12-27 v2.3.1 定，v2.4.0 补路径写法与母版 v3）**：唯一母版库 `~/DesignAssets/masters`（当前用户主目录下的 `DesignAssets\masters`，Windows 即 `C:\Users\<用户名>\DesignAssets\masters`；确需改道时用环境变量 `PPT_MASTER_LIBRARY`，须用户同意），历次版本归档目录 `~/DesignAssets/masters/_history`，索引清单 `_history/INDEX.md`。**每次新建或修改母版 → `verify_master_inheritance.py` 打印 `MASTER_RESULT: PASS` → 必须运行 `scripts/archive_master.py`（或等价手工步骤）先把该版本复制进 `_history\YYYY-MM-DD_<slug>_vN.pptx` 永不覆盖并登记 INDEX，再更新库根可用母版文件与 `kernel/masters.md` §1 表**。即使项目里先用 `_work\master` / `ppt-master-out` 工作副本，也必须完成归档，不能把母版只留在某个项目、某个 Agent 的工作目录或临时目录。路径只认上述绝对库路径，不依赖某个 Agent 平台的 skill 相对路径；宿主系统没有该路径（非本机 / 远程容器 / 其他 OS）时**先停下向用户确认映射或设置，不得静默写到别处**（环境变量 `PPT_MASTER_LIBRARY` 仅在用户同意后可用）。细则见 `kernel/masters.md` §1.1、`kernel/master-first.md` §12。v2.4.0 起三份现役母版为 **v3**（封面标题 36pt / 520pt 框、13 字留 10% 余量；表注 15pt 高 / 9pt 字；收尾页页码与正文页对齐），charcoal-orange 于 v2.4.1 升 **v4**（目录号 `#FF6A3D` → `#F4501F`，20pt 大字 WCAG ≥3:1）；现役 `retro-garage-master` 为 **v11**（2026-12-30，14 版式，含封面概念 `封面｜四缸条` / `封面｜定妆照`，**这两个封面是机车 / 四气筒专属图形，不跨题材复用**——见 `masters.md` §1.2）；**仓库随包发布四份母版** `assets/masters/`：`retro-garage-master.pptx`（v11，复古机车）+ `standard-master.pptx`（通用冷白）+ `charcoal-orange-master.pptx`（炭黑橙，力量 / 活动向）+ `midcentury-walnut-master.pptx`（暖胡桃，中古家居）——第三方环境先把这些文件复制到 `~/DesignAssets/masters/`，再按库根路径使用。容量与几何见 `kernel/masters.md` §1。
 
 **封面没有全技能唯一模板**：硬规则是「母版优先 / 版式继承」，视觉来自**所选母版 + 本次场景定义（方向卡 / 配图方案）**；不同母版（或同一母版配不同方向）封面可以不同，不要求所有稿子套同一张封面图。
 
@@ -96,10 +97,13 @@ description: 中文 PPT 全流程生产：现场生成场景定义、需求共�
 - `cases/`：`_index.md`、`medical-academic.md`（历史案例，非默认；参考 ≠ 套用）
 - `references/`：`scene-derive.md`、`text-subagent.md`、`visual-subagent.md`、`creative-director.md`（创意总监：方向卡 / 封面概念 / 版式变化草案的输入输出与硬规则，v2.6.0）、`first-of-kind.md`（指针）
 - `scripts/`：`build_master_asset.py`、`deck_builder.py`、`figure_builder.py`、`verify_master_inheritance.py`、`archive_master.py`（母版版本归档进 `_history` + 登记 INDEX + 现场体检闸门）、`aesthetic_check.py`（只读美学自检 + 文本测量 + `selftest` 自测）、`render_pptx_wps.py`（**默认渲染**，WPS；`--engine office` 内部调 `render_pptx.ps1`）、`render_pptx.ps1`（真实 MS Office 导出；用 Office 制作、或需要跨软件对照时用）、`check_notes.py`、`image_slots.example.json`
+- `assets/masters/`：随包发布的四份母版（`retro-garage-master` v11 / `standard-master` / `charcoal-orange-master` / `midcentury-walnut-master`）——第三方环境复制到 `~/DesignAssets/masters/` 使用
 - `THIRD-PARTY-NOTICES.md`：改写自 PPT Master v8.2.0（MIT，Hugo He）的文件清单、改动说明与许可全文
 - `CHANGELOG.md`：版本史、v1.4.8 → v2.1.0 权威位置对照、回滚说明
 
 ## 版本
+
+v2.6.4 / 2026-12-30 —— 版式语义与随包母版补全（豆包第三方试跑暴露的语义盲区）：`masters.md` 新增 §1.2「图形语义与派生母版规则」（`封面｜四缸条` = 四气筒，仅机车 / 发动机 / 机械类题；`封面｜定妆照` 同理；派生母版必删无关主题版式，图形与版式名一起删）；`creative-director.md` §3② 加「图形主语」硬约束、§3① 禁用清单⑦「主题专属图形跨题材复用」、§4-8「推荐理由必须写气质匹配度（仅因没有其他母版 → 标现实妥协并给新建方向）」、情绪板链接须可长期溯源（不吃临时 CDN）；`creative-director.md` 与 `qa-check.md` §9 写明「禁用清单不因母版自带豁免」；`qa-check.md` §9 加「题目与母版图形不矛盾」「派生母版清理」「推荐栏写气质匹配度」；`evidence-core.md` 加「多口径数字并列须注明厂方标称 / 测试条件」；仓库 `assets/masters/` 补 `standard-master` / `charcoal-orange-master` / `midcentury-walnut-master` 三份旧母版（共四份随包），README 列出每份气质与适用题材，方向卡有可落地备选。本机 `quartz-lab-master` 删 `封面｜四缸条` / `封面｜定妆照` 升 v3。详见 `CHANGELOG.md`。
 
 v2.6.3 / 2026-12-30 —— 封面返工口径收口：**撤回「出边」**（字形 / 数字不得出边裁切，封面年份整字在页内、距右 / 下缘 ≥40px，仅装饰色块可出血）写入 `creative-director.md` 《视觉宪法》禁用清单⑥ 与封面概念硬约束、`SKILL.md`、`gate-brief.md`、`gate-sample.md`；竖向留白口径改为「下留白大于上留白，且下/上 1.15–1.6」（`masters.md` §2）；新增两个封面版式 `封面｜四缸条` / `封面｜定妆照`，并从现役版式移除 `封面｜全幅标题`（判普通、不再作示例），`retro-garage-master` 升 v11（14 版式）；现役母版随仓库发布（`ppt-production/assets/masters/retro-garage-master.pptx`）；新增「不普通自检」一行。合并了 v2.6.2 轮一–轮四（收尾光斑删除、目录号 26pt + 目标页码、鬼影 `#805242`、尾线 / 引线删除、轮三竖向分布收口）。详见 `CHANGELOG.md`。
 
