@@ -49,6 +49,22 @@
 
 **派生母版规则（硬规则）**：从现役母版派生项目专用母版时，先把与本题材无关的主题专属版式删掉——**版式名和图形一起删**，不得只删名留图形（例：石英表母版必须删 `封面｜四缸条`、`封面｜定妆照`）；删完再 `verify_master_inheritance.py` → `MASTER_RESULT: PASS` → 归档。
 
+### 1.3 气质文件 palettes（v2.6.7）
+
+`assets/masters/palettes/` 四份 json 把每份母版的「气质」抽成数据：色值 + 四组开关。`build_master_asset.py --palette <名称>` 按它重建同气质母版（B 折中：现役四份母版 pptx 本身不动；以后统一几何时直接吃这些文件，不返工）。
+
+| 气质文件 | 对应母版 | 标题标记 `title_marker` | 页眉带 `header_band` | 封面构图 `cover_composition` | 标题 / 数字字族 `type_families` |
+|---|---|---|---|---|---|
+| `standard.json` | standard-master | 有（琥珀竖条 5×40） | 有（整宽细线 + 青绿短强调线） | `封面` | Noto Sans SC / Times New Roman |
+| `charcoal-orange.json` | charcoal-orange-master | 有（活力橙竖条 6×44） | 无（只有橙色短强调线与 2pt 页脚基线） | `封面` | Noto Sans SC / Times New Roman |
+| `midcentury-walnut.json` | midcentury-walnut-master | 无（无左侧竖色标） | 有（整宽细线） | `封面` | Noto Sans SC / Times New Roman |
+| `retro-garage.json` | retro-garage-master | 有（赛车红竖条 5×40，海报方向只留这一个标记） | 无（海报方向无页眉带） | `封面｜四缸条` | Noto Sans SC / Times New Roman |
+
+- **字段**：`schema` / `name` / `master` / `mood` / `poster` / `colors`（18 个 token 键：navy blue teal amber ink muted border card white d_bg d_bg2 d_ink d_sub d_foot wm bg1 bg2 cover_ghost）/ `title_marker{enabled, form}` / `header_band{enabled, form}` / `cover_composition`（`封面` / `封面｜四缸条` / `封面｜定妆照`）/ `type_families{title{cn,en}, numbers{en}}`。
+- **命令**：`python scripts/build_master_asset.py <输出目录> [tokens.json] [--palette <名称>]`；`--list-palettes` 列出随包气质文件；优先级 `tokens.json` > `--palette` > 内置默认 `TOKENS`。
+- **开关落点**：`title_marker.enabled=false` 不画「标题色标」；`header_band.enabled=false` 不画「页眉分隔线」（短强调线保留）；`cover_composition` 决定「封面」槽位用哪种封面构图（未知名退回默认 `封面`）；`type_families` 决定 `font_cn` / `font_en` 并写进主题字体（`numbers.en` 记数字字族）。
+- **不改现役母版**：气质文件与现役 pptx 并列存放；重建走 `verify_master_inheritance.py` → `archive_master.py` 正常归档流程；v2.6.7 未改动四份母版（retro-garage `72938421…3009F`、standard `8C063267…`、charcoal-orange `19FC96BE…`、midcentury-walnut `01D7BF58…`）。
+
 ### 1.1 历次版本归档（强制，跨 Agent）
 
 - **唯一母版库**：`~/DesignAssets/masters\`

@@ -2,7 +2,12 @@
 """生成 0 页母版资产（.pptx）：母版主题 + 带设计的命名版式 + 可编辑占位符 + 预留插入位。
 
 用法：
-    python build_master_asset.py <输出目录> [tokens.json]
+    python build_master_asset.py <输出目录> [tokens.json] [--palette <气质文件名>]
+
+气质文件（v2.6.7）：assets/masters/palettes/*.json 记录一份母版的配色气质与四组开关
+（色值 colors / 标题标记 title_marker.enabled / 页眉带 header_band.enabled /
+封面构图名 cover_composition / 标题与数字字族 type_families）。给 --palette 就按该配色
+与开关生成母版；优先级 tokens.json > --palette > 脚本内置默认 TOKENS。
 
 产出的 pptx 是「母版资产」——0 页，只有母版与版式。构建脚本再这样消费：
 
@@ -77,6 +82,51 @@ def merge(base, over):
         else:
             out[k] = v
     return out
+
+
+# ---------------------------------------------------------------- 气质文件（palettes）
+PALETTE_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "assets", "masters", "palettes")
+
+
+def palette_path(name):
+    """气质文件名（standard / retro-garage）或完整路径。"""
+    if os.path.isfile(name):
+        return os.path.abspath(name)
+    fn = name if name.endswith(".json") else name + ".json"
+    p = os.path.join(PALETTE_DIR, fn)
+    if not os.path.isfile(p):
+        raise FileNotFoundError("palette not found: %s (looked in %s)" % (name, PALETTE_DIR))
+    return p
+
+
+def load_palette(name):
+    with open(palette_path(name), "r", encoding="utf-8") as fh:
+        return json.load(fh)
+
+
+def list_palettes():
+    """列出随包的气质文件（按文件名排序）。"""
+    if not os.path.isdir(PALETTE_DIR):
+        return []
+    return sorted(fn[:-5] for fn in os.listdir(PALETTE_DIR) if fn.endswith(".json"))
+
+
+def palette_tokens(pal):
+    """气质文件 → tokens：色值 + 四组开关（标题标记 / 页眉带 / 封面构图名 / 标题与数字字族）。"""
+    fam = pal.get("type_families", {})
+    title_fam = fam.get("title", {})
+    num_fam = fam.get("numbers", {})
+    poster = bool(pal.get("poster", False))
+    return {
+        "poster": poster,
+        "font_cn": title_fam.get("cn", TOKENS["font_cn"]),
+        "font_en": title_fam.get("en", TOKENS["font_en"]),
+        "font_num": num_fam.get("en", title_fam.get("en", TOKENS["font_en"])),
+        "c": dict(pal.get("colors", {})),
+        "title_marker": bool(pal.get("title_marker", {}).get("enabled", True)),
+        "header_band": bool(pal.get("header_band", {}).get("enabled", not poster)),
+        "cover_composition": pal.get("cover_composition", "封面"),
+    }
 
 
 # ---------------------------------------------------------------- 绘图积木
@@ -279,18 +329,26 @@ def _band(layout, T):
 
     2026-12-26 用户定：正文页标题区的大色块很占地方，改成留白 + 细线 + 小色标。
     现役两份母版（standard-master / charcoal-orange-master）已按同一口径改过。
+    v2.6.7：两组开关由气质文件给——title_marker（标题标记 有/无）、header_band（页眉带 有/无）。
     """
     C = T["c"]
+    marker = T.get("title_marker", True)
+    band = T.get("header_band", not T.get("poster"))
     if T.get("poster"):
         # v2.6.1 海报方向：只留红竖条做标识；黄铜细线做「标题基线」，与竖条不同高；删整宽细线
         # v2.6.5：标题不双标记——删掉「标题基线」细线（竖条已足够定位），页眉只留竖条一个标记
-        put(layout,
-            shape("rect", "标题色标", 60, 44, 5, 40, fill=C["amber"]))
+        if marker:
+            put(layout,
+                shape("rect", "标题色标", 60, 44, 5, 40, fill=C["amber"]))
         return
-    put(layout,
-        shape("rect", "标题色标", 60, 44, 5, 40, fill=C["amber"]),
-        shape("rect", "页眉分隔线", 60, 92, 840, 1, fill=C["border"]),
-        shape("rect", "标题强调线", 60, 92, 96, 2, fill=C["teal"]))
+    parts = []
+    if marker:
+        parts.append(shape("rect", "标题色标", 60, 44, 5, 40, fill=C["amber"]))
+    if band:
+        parts.append(shape("rect", "页眉分隔线", 60, 92, 840, 1, fill=C["border"]))
+    # 短强调线是标题区的第二标记，不随 header_band 开关走（midcentury 无左侧色标也保留它）
+    parts.append(shape("rect", "标题强调线", 60, 92, 96, 2, fill=C["teal"]))
+    put(layout, *parts)
 
 
 def _footer(layout, T, dark=False):
@@ -632,6 +690,13 @@ def layout_cover_hero(layout, T):
         placeholder(3, "body", "封面年份", 60, 72, 360, 120, 88, paper, bold=True, anchor="t"))
 
 
+# 封面构图名 → 生成函数（气质文件的 cover_composition 开关按名取用）
+COVER_FNS = {
+    "封面": layout_cover,
+    "封面｜四缸条": layout_cover_redbars,
+    "封面｜定妆照": layout_cover_hero,
+}
+
 LAYOUTS = [
     ("封面", layout_cover),
     ("目录", layout_toc),
@@ -696,8 +761,13 @@ def patch_theme(path, cn, en):
     shutil.move(tmp, path)
 
 
-def build(out_path, tokens=None):
-    T = merge(TOKENS, tokens or {})
+def build(out_path, tokens=None, palette=None):
+    T = merge(TOKENS, {})
+    if palette:
+        pal = palette if isinstance(palette, dict) else load_palette(palette)
+        T = merge(T, palette_tokens(pal))
+    if tokens:
+        T = merge(T, tokens)
     # 把项目 token 回写进模块级 TOKENS：_txbody/shape/placeholder 的字体默认值
     # 要在绘图时从这里解析，才能吃到外部 tokens.json 的 font_cn/font_en。
     TOKENS.update(T)
@@ -739,6 +809,9 @@ def build(out_path, tokens=None):
         clear_layout(layout)
         if i < len(LAYOUTS):
             name, fn = LAYOUTS[i]
+            if name == "封面":
+                # 气质文件的「封面构图名」只作用于「封面」槽位；未知名退回默认封面
+                fn = COVER_FNS.get(T.get("cover_composition", "封面"), fn)
             layout.name = name
             fn(layout, T)
         else:
@@ -751,11 +824,22 @@ def build(out_path, tokens=None):
 
 
 if __name__ == "__main__":
-    out_dir = os.path.abspath(sys.argv[1]) if len(sys.argv) > 1 else os.path.join(os.getcwd(), "ppt-master-out")
+    args = list(sys.argv[1:])
+    palette = None
+    if "--palette" in args:
+        i = args.index("--palette")
+        palette = args[i + 1] if i + 1 < len(args) else None
+        del args[i:i + 2]
+    if "--list-palettes" in args:
+        print("palettes:", ", ".join(list_palettes()))
+        sys.exit(0)
+    out_dir = os.path.abspath(args[0]) if len(args) > 0 else os.path.join(os.getcwd(), "ppt-master-out")
     os.makedirs(out_dir, exist_ok=True)
     tok = None
-    if len(sys.argv) > 2 and os.path.exists(sys.argv[2]):
-        with open(sys.argv[2], "r", encoding="utf-8") as f:
-            tok = json.load(f)
-    p = build(os.path.join(out_dir, "master_only.pptx"), tok)
+    if len(args) > 1 and os.path.exists(args[1]):
+        with open(args[1], "r", encoding="utf-8") as fh:
+            tok = json.load(fh)
+    p = build(os.path.join(out_dir, "master_only.pptx"), tok, palette=palette)
     print("master:", p)
+    if palette:
+        print("palette:", palette)

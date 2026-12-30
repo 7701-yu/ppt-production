@@ -1,12 +1,12 @@
-# ppt-production · 中文 PPT 全流程生产技能（v2.6.6）
+# ppt-production · 中文 PPT 全流程生产技能（v2.6.7）
 
 一套面向中文演示文稿的 Agent 技能包：把 PPT 当成「有闸门的交付物」——先冻结内容，再冻结视觉，最后才批量生成；母版优先（先有母版资产，页面只写文字），宿主逐页渲染复核（默认 WPS 演示）。
 
 包内另附 3 个可选协作子智能体（`agents/`）：`scene-derive`（只读场景推导）、`text-review`（只读文本审校）、`visual-review`（只读视觉审稿）。**技能本体已自包含**：即使宿主不支持自定义子智能体，只拷 `ppt-production/` 目录也能跑（见 §4）。
 
-- 版本：v2.6.6（2026-12-30）
+- 版本：v2.6.7（2026-12-30）
 - 技能根：`ppt-production/`（可直接放进 `~/.agents/skills/`）
-- 校验清单：`MANIFEST-v2.6.6.txt`（逐文件 SHA256 + 字节数）
+- 校验清单：`MANIFEST-v2.6.7.txt`（逐文件 SHA256 + 字节数）
 - 许可证：`LICENSE`（MIT，版权人 `ppt-production contributors`）
 - 第三方署名：`THIRD-PARTY-NOTICES.md`（改写自 PPT Master v8.2.0 的文件清单与 MIT 全文）
 
@@ -35,13 +35,14 @@
 ## 2. 目录结构
 
 ```text
-ppt-production/                 技能本体（v2.6.6，单拷这个目录即可用）
+ppt-production/                 技能本体（v2.6.7，单拷这个目录即可用）
 ├─ SKILL.md                    入口：优先级 / 流程地图 / 八类硬闸门 / 创意方向关口 / 文件地图
 ├─ LICENSE                     MIT 全文
 ├─ CHANGELOG.md                版本史 + 回滚说明
 ├─ THIRD-PARTY-NOTICES.md      第三方来源、逐文件改动说明与 MIT 全文
 ├─ assets/masters/            四份母版：retro-garage-master（v12 复古机车，14 版式）/ standard-master（通用冷白）/ charcoal-orange-master（炭黑橙）/ midcentury-walnut-master（暖胡桃）
 ├─ assets/masters/previews/    四份母版的版式样张（每份 contact-sheet.png 拼图 + <母版名>-layouts.pptx 样张册）
+├─ assets/masters/palettes/    四份母版气质文件（standard / charcoal-orange / midcentury-walnut / retro-garage 各一份 json：色值 + 标题标记 / 页眉带 / 封面构图名 / 标题与数字字族）
 ├─ kernel/                     18 个内核规则文件 + styles/（_index.md + 9 个风格叶子）
 ├─ cases/                      _index.md、medical-academic.md（历史案例，非默认）
 ├─ references/                 creative-director.md（创意总监）、scene-derive.md、text-subagent.md、visual-subagent.md、first-of-kind.md
@@ -94,6 +95,7 @@ foreach ($n in 'scene-derive','text-review','visual-review') {
    - `midcentury-walnut-master.pptx` 暖胡桃中古家居——家居、生活方式、暖木调。
    题目不匹配任何一份时新建项目专用母版（派生母版必删与本题材无关的主题版式，图形与版式名一起删）。
    每份母版配**版式样张**——母版是 0 页模板（只带版式），单独打开看不到任何页面；看样张就知道目录 / 章节页 / 收尾 / 正文各变体长什么样：`ppt-production/assets/masters/previews/<母版名>/contact-sheet.png`（拼图，带版式名）与 `<母版名>-layouts.pptx`（样张册，每版式 1 页）。示例文字只示版式结构、不是内容。
+   每份母版另配一份**气质文件**（`ppt-production/assets/masters/palettes/<名称>.json`）：色值 `colors`（18 个 token 键）+ 四组开关——`title_marker.enabled` 标题标记（有/无）、`header_band.enabled` 页眉带（有/无）、`cover_composition` 封面构图名（`封面` / `封面｜四缸条` / `封面｜定妆照`）、`type_families` 标题与数字字族。用 `python scripts/build_master_asset.py <输出目录> --palette <名称>` 即可按该气质重建配色（`--list-palettes` 列出四份；优先级 `tokens.json` > `--palette` > 内置默认）。现役四份母版 pptx 不因气质文件改动（`kernel/masters.md` §1.3）。
 4. 素材库与唯一母版库默认在 `~/DesignAssets`（母版库 `~/DesignAssets/masters`，可用环境变量 `PPT_MASTER_LIBRARY` 或 `archive_master.py --library` 改道）；office-mcp 回退路径默认 `~/.minimax/mcp/office-mcp/server.py`（环境变量 `OFFICE_MCP_SERVER` 可覆盖）。换成你的目录即可，详见 §5。
 
 ## 4. 子智能体怎么配合
@@ -153,9 +155,9 @@ Agent 会按 `SKILL.md` 的流程地图走：
 
 ## 7. 版本、备份与回滚
 
-- 当前：`ppt-production` **v2.6.6**（2026-12-30）。版本史与权威位置对照见 `ppt-production/CHANGELOG.md`。
+- 当前：`ppt-production` **v2.6.7**（2026-12-30）。版本史与权威位置对照见 `ppt-production/CHANGELOG.md`。
 - 变更前备份（v2.3.1 改动前）：技能目录 zip `ppt-production-v2.3.0-2026-12-27.zip`（v2.3.0 全量，171,004 字节，存于任务 artifacts `fe5b4041-PPT-技能母版归档规则\`，未随包上传）；v2.3.0 及更早的备份记录见 `CHANGELOG.md` 对应条目。
-- 一致性：`MANIFEST-v2.6.6.txt` 记录本包每个文件的 SHA256 与字节数；`ppt-production/` 与作者本机 `~/.agents/skills/ppt-production`（v2.6.6，50 个文件，含 `LICENSE` 与 `scripts/make_master_previews.py`，排除 `__pycache__`）+ `assets/masters/` 四份母版与 `previews/` 样张逐文件哈希一致；`agents/*/agent.md` 的提示词正文与本机注册版一致，但**路径写法已脱敏**（`~/DesignAssets`、`~/.agents/skills/...`），因此与 `~/.minimax/agents/<name>/agent.md` 不是逐字节相同。
+- 一致性：`MANIFEST-v2.6.7.txt` 记录本包每个文件的 SHA256 与字节数；`ppt-production/` 与作者本机 `~/.agents/skills/ppt-production`（v2.6.7，含 `LICENSE`、`scripts/make_master_previews.py` 与 `assets/masters/palettes/` 四份气质文件，排除 `__pycache__`）+ `assets/masters/` 四份母版与 `previews/` 样张逐文件哈希一致；`agents/*/agent.md` 的提示词正文与本机注册版一致，但**路径写法已脱敏**（`~/DesignAssets`、`~/.agents/skills/...`），因此与 `~/.minimax/agents/<name>/agent.md` 不是逐字节相同。
 - 升级：覆盖 `ppt-production/` 前先备份旧版；改 `kernel/` / `cases/` 规则时同步更新 `CHANGELOG.md` 并重新生成清单。
 
 ## 8. 已知限制
@@ -165,7 +167,7 @@ Agent 会按 `SKILL.md` 的流程地图走：
 - 母版几何（v2.4.0 / v2.4.1，历史；现役 retro-garage 见上）：三份现役母版升 v3——封面标题 36pt / 520pt 框（≤13 个全角字留 ≥10% 余量）、表注 15pt 高 / 9pt 字、收尾页页码与正文页对齐；charcoal-orange 另升 v4，把目录号从 `#FF6A3D` 调深到 `#F4501F`（20pt 大字 WCAG 3.49:1）。母版本体不在包内，新用户用 `scripts/build_master_asset.py` 生成即得到同样几何。
 - 只读自检（v2.4.0）：`aesthetic_check.py` 新增 5 类检查与 `selftest`；文本宽度与墨迹是**估算值**，比 WPS 实际排版宽约 1%（宁可误报不漏报），报 0 不等于视觉通过。
 - 母版字体与标题区：v2.3.0 已把本机两份现役母版（standard-master / charcoal-orange-master）的主题与全部 run 级中文字体改成 **Noto Sans SC**（西文 Times New Roman，包内微软雅黑 0 处），并把目录与四个正文版式的标题区从整幅大色块改成「标题色标 + 细线 + 短强调线 + 留白」；`scripts/build_master_asset.py` 的默认版式同步改成同样的轻标题区。母版本体不在包内，新用户用 `build_master_asset.py` 生成即可。
-- 母版资产：**v2.6.4 起四份母版随包发布**（`ppt-production/assets/masters/`：`retro-garage-master` v12（v2.6.5 页眉单标记 + 密排紧凑）/ `standard-master` / `charcoal-orange-master` / `midcentury-walnut-master`，第三方环境复制到 `~/DesignAssets/masters/` 即用；`retro-garage-master` 14 版式，含两个封面概念 `封面｜四缸条` / `封面｜定妆照`——机车专属图形，不跨题材复用；旧版 `封面｜全幅标题` 已移除）。其余母版与素材库不在包内：默认母版名 `standard-master` / `charcoal-orange-master` 及素材库检索脚本属于作者本机 `DesignAssets`；新用户需自备或用 `scripts/build_master_asset.py` 生成。
+- 母版资产：**v2.6.4 起四份母版随包发布**（`ppt-production/assets/masters/`：`retro-garage-master` v12（v2.6.5 页眉单标记 + 密排紧凑）/ `standard-master` / `charcoal-orange-master` / `midcentury-walnut-master`，第三方环境复制到 `~/DesignAssets/masters/` 即用；`retro-garage-master` 14 版式，含两个封面概念 `封面｜四缸条` / `封面｜定妆照`——机车专属图形，不跨题材复用；旧版 `封面｜全幅标题` 已移除）。四份母版各配一份**气质文件**（`ppt-production/assets/masters/palettes/*.json`，v2.6.7：色值 + 标题标记 / 页眉带 / 封面构图名 / 标题与数字字族四组开关），`scripts/build_master_asset.py --palette <名称>` 按它切配色重建；其余母版与素材库不在包内：默认母版名 `standard-master` / `charcoal-orange-master` 及素材库检索脚本属于作者本机 `DesignAssets`；新用户需自备或用 `scripts/build_master_asset.py` 生成。
 - 真机渲染默认依赖 Windows + **WPS 演示**（`scripts/render_pptx_wps.py`）；**用什么应用做就用什么应用核对**，MS Office 只在用 Office 制作或需要跨软件对照时用（`--engine office`，可选项）。WPS 自动化**不是无窗口的**：`/Automation` 会拉起一个可见的「WPS 演示」窗口，`app.Visible` 不能设为 False。两个宿主都没有时无法满足 Gate 4 硬闸门，只能降级并在交付说明写明。
 - **内容性图示默认用原生形状组合**（`scripts/figure_builder.py` 或自写原生形状，字体 / 颜色 / 节点数 / 间距全可控）。**SmartArt（智能图形）只是可选补充**：只在用户明确要求、或快速原型且版式默认节点数刚好合适时用；用前必须先把主题字体改成 Noto Sans SC（SmartArt 文字只随主题字体，run 级声明不生效），并在交付说明写明用了哪个版式及版式限制。实测限制：WPS COM 可插入 134 个中文版式并改节点文字，但**不能加节点**、**不能设配色与快速样式**；本机 MS Office 的 SmartArt 引擎不可用（能打开并渲染，改文字 E_FAIL）；python-pptx 无 SmartArt API（往返保存零丢件）。
 - WPS 渲染与 Office 的已知差异：深色版式的线性渐变背景两边渲染不同（Office 有斜向亮带，WPS 更平）；字体一致无回落。WPS 新建稿的主题字体默认是 **Arial + 微软雅黑**，必须先改成项目字体。

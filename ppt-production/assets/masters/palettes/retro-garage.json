@@ -1,0 +1,46 @@
+{
+  "schema": "ppt-production-palette/v1",
+  "name": "retro-garage",
+  "master": "retro-garage-master.pptx",
+  "mood": "复古机车车库：暖纸底 + 墨黑标题 + 赛车红强调 + 黄铜点缀，海报方向、14 版式",
+  "poster": true,
+  "colors": {
+    "navy": "1E1B18",
+    "blue": "A8321E",
+    "teal": "8C6A2F",
+    "amber": "C23A28",
+    "ink": "221E1A",
+    "muted": "6B5E4E",
+    "border": "D9C9B0",
+    "card": "F1E7D5",
+    "white": "FFFDF8",
+    "d_bg": "17120E",
+    "d_bg2": "3A2015",
+    "d_ink": "F3E9D8",
+    "d_sub": "D9C7AE",
+    "d_foot": "A8957F",
+    "wm": "E9DCC6",
+    "bg1": "FBF6EC",
+    "bg2": "F1E5D2",
+    "cover_ghost": "805242"
+  },
+  "title_marker": {
+    "enabled": true,
+    "form": "标题色标（左侧赛车红竖条 5×40，海报方向只留这一个标记）",
+    "shape": "标题色标"
+  },
+  "header_band": {
+    "enabled": false,
+    "form": "海报方向无页眉带（无整宽细线/色带），页眉只留竖条"
+  },
+  "cover_composition": "封面｜四缸条",
+  "type_families": {
+    "title": {
+      "cn": "Noto Sans SC",
+      "en": "Times New Roman"
+    },
+    "numbers": {
+      "en": "Times New Roman"
+    }
+  }
+}

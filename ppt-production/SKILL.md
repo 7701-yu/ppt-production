@@ -3,7 +3,7 @@ name: ppt-production
 description: 中文 PPT 全流程生产：现场生成场景定义、需求共探、文案确认、样张与方向确认、母版优先（先出母版资产，再按版式生成页面）、轻度美化、真机渲染复核。用户说“做 PPT/演示文稿/汇报/答辩/课件”时使用。🚫 不用于纯 Word/Excel、单页海报、无关排版咨询。
 ---
 
-# PPT 生产 v2.6.6
+# PPT 生产 v2.6.7
 
 把中文演示文稿当成有闸门的交付物：先冻结内容，再冻结视觉，最后才批量生成。**通用制作内核 + 每次现场生成一页场景定义**；没有固定场景包、没有场景目录、没有下拉选项。
 
@@ -97,11 +97,13 @@ description: 中文 PPT 全流程生产：现场生成场景定义、需求共�
 - `cases/`：`_index.md`、`medical-academic.md`（历史案例，非默认；参考 ≠ 套用）
 - `references/`：`scene-derive.md`、`text-subagent.md`、`visual-subagent.md`、`creative-director.md`（创意总监：方向卡 / 封面概念 / 版式变化草案的输入输出与硬规则，v2.6.0）、`first-of-kind.md`（指针）
 - `scripts/`：`build_master_asset.py`、`deck_builder.py`、`figure_builder.py`、`verify_master_inheritance.py`、`archive_master.py`（母版版本归档进 `_history` + 登记 INDEX + 现场体检闸门）、`aesthetic_check.py`（只读美学自检 + 文本测量 + `selftest` 自测）、`render_pptx_wps.py`（**默认渲染**，WPS；`--engine office` 内部调 `render_pptx.ps1`）、`render_pptx.ps1`（真实 MS Office 导出；用 Office 制作、或需要跨软件对照时用）、`check_notes.py`、`image_slots.example.json`、`make_master_previews.py`（版式样张：每版式 1 页 → WPS 渲染 → 拼图 `contact-sheet.png`）
-- `assets/masters/`：随包发布的四份母版（`retro-garage-master` v12 / `standard-master` / `charcoal-orange-master` / `midcentury-walnut-master`）——第三方环境复制到 `~/DesignAssets/masters/` 使用；`assets/masters/previews/<母版名>/` 是各母版的**版式样张**（`contact-sheet.png` 拼图 + `<母版名>-layouts.pptx` 样张册）——母版是 0 页模板，打开看不到页面，看样张就知道目录 / 章节页 / 收尾 / 各正文变体长什么样
+- `assets/masters/`：随包发布的四份母版（`retro-garage-master` v12 / `standard-master` / `charcoal-orange-master` / `midcentury-walnut-master`）——第三方环境复制到 `~/DesignAssets/masters/` 使用；`assets/masters/previews/<母版名>/` 是各母版的**版式样张**（`contact-sheet.png` 拼图 + `<母版名>-layouts.pptx` 样张册）——母版是 0 页模板，打开看不到页面，看样张就知道目录 / 章节页 / 收尾 / 各正文变体长什么样；`assets/masters/palettes/` 是四份**气质文件**（`standard.json` / `charcoal-orange.json` / `midcentury-walnut.json` / `retro-garage.json`，v2.6.7）：色值 + 标题标记 / 页眉带 / 封面构图名 / 标题与数字字族四组开关，`build_master_asset.py --palette <名称>` 按它切配色重建（见 `kernel/masters.md` §1.3）
 - `THIRD-PARTY-NOTICES.md`：改写自 PPT Master v8.2.0（MIT，Hugo He）的文件清单、改动说明与许可全文
 - `CHANGELOG.md`：版本史、v1.4.8 → v2.1.0 权威位置对照、回滚说明
 
 ## 版本
+
+v2.6.7 / 2026-12-30 —— 母版气质文件：新增 `assets/masters/palettes/` 四份 json（`standard` / `charcoal-orange` / `midcentury-walnut` / `retro-garage`），每份含色值 `colors`（18 token 键）与四组开关——`title_marker.enabled` 标题标记（有/无）、`header_band.enabled` 页眉带（有/无）、`cover_composition` 封面构图名（`封面` / `封面｜四缸条` / `封面｜定妆照`）、`type_families` 标题与数字字族；`scripts/build_master_asset.py` 加 `--palette <名称>` 读取气质文件切配色与开关（`--list-palettes` 列出；优先级 `tokens.json` > `--palette` > 默认 `TOKENS`）；四份现役母版 pptx 未改动（哈希不变）；`kernel/masters.md` 新增 §1.3。详见 `CHANGELOG.md`。
 
 v2.6.6 / 2026-12-30 —— 母版版式样张随仓库发布：新增 `scripts/make_master_previews.py`（按每个带设计版式各建 1 页、填示例文字、WPS 渲染、拼成 `contact-sheet.png`）；`assets/masters/previews/<母版名>/` 为四份随包母版各出一份样张（`contact-sheet.png` + `<母版名>-layouts.pptx`），README 与 `SKILL.md` 文件地图链到它。解决「母版是 0 页模板，单独打开看不到目录 / 章节页 / 收尾」的误解。不改版式几何与规则。详见 `CHANGELOG.md`。
 

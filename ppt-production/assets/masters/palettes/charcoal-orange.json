@@ -1,0 +1,46 @@
+{
+  "schema": "ppt-production-palette/v1",
+  "name": "charcoal-orange",
+  "master": "charcoal-orange-master.pptx",
+  "mood": "炭黑 + 活力橙：炭黑/次深打底、活力橙强调、亮黄点缀，力量感、活动向",
+  "poster": false,
+  "colors": {
+    "navy": "14171C",
+    "blue": "FF6A3D",
+    "teal": "F4501F",
+    "amber": "FFC53D",
+    "ink": "12161C",
+    "muted": "5B6472",
+    "border": "E2E6EB",
+    "card": "F4F6F8",
+    "white": "FFFFFF",
+    "d_bg": "14171C",
+    "d_bg2": "252B33",
+    "d_ink": "F2F4F7",
+    "d_sub": "C3CAD3",
+    "d_foot": "8A93A0",
+    "wm": "3A2A20",
+    "bg1": "FFFFFF",
+    "bg2": "F4F6F8",
+    "cover_ghost": "252B33"
+  },
+  "title_marker": {
+    "enabled": true,
+    "form": "标题色标（左侧活力橙竖条 6×44）",
+    "shape": "标题色标"
+  },
+  "header_band": {
+    "enabled": false,
+    "form": "无整宽页眉分隔线，只有活力橙短强调线 120×3 与 2pt 页脚基线"
+  },
+  "cover_composition": "封面",
+  "type_families": {
+    "title": {
+      "cn": "Noto Sans SC",
+      "en": "Times New Roman"
+    },
+    "numbers": {
+      "en": "Times New Roman"
+    }
+  }
+}

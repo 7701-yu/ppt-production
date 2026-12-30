@@ -1,0 +1,46 @@
+{
+  "schema": "ppt-production-palette/v1",
+  "name": "standard",
+  "master": "standard-master.pptx",
+  "mood": "冷白通用：冷白渐变底 + 深海军蓝标题 + 琥珀标题色标 + 青绿强调，万能汇报底子",
+  "poster": false,
+  "colors": {
+    "navy": "0B3C6E",
+    "blue": "1F6FB2",
+    "teal": "2A9D8F",
+    "amber": "E9A23B",
+    "ink": "17202A",
+    "muted": "5B6B7B",
+    "border": "D7E2EC",
+    "card": "F2F6FA",
+    "white": "FFFFFF",
+    "d_bg": "071A2B",
+    "d_bg2": "0B3C6E",
+    "d_ink": "E6EEF5",
+    "d_sub": "C8D6E5",
+    "d_foot": "8FA6BC",
+    "wm": "D3E2F1",
+    "bg1": "FFFFFF",
+    "bg2": "F4F8FC",
+    "cover_ghost": "1C4368"
+  },
+  "title_marker": {
+    "enabled": true,
+    "form": "标题色标（左侧琥珀竖条 5×40）",
+    "shape": "标题色标"
+  },
+  "header_band": {
+    "enabled": true,
+    "form": "页眉分隔线（整宽细线）+ 标题强调线（青绿短条）"
+  },
+  "cover_composition": "封面",
+  "type_families": {
+    "title": {
+      "cn": "Noto Sans SC",
+      "en": "Times New Roman"
+    },
+    "numbers": {
+      "en": "Times New Roman"
+    }
+  }
+}

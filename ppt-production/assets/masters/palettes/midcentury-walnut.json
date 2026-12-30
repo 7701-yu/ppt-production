@@ -1,0 +1,45 @@
+{
+  "schema": "ppt-production-palette/v1",
+  "name": "midcentury-walnut",
+  "master": "midcentury-walnut-master.pptx",
+  "mood": "暖胡桃中古家居：奶油底 + 胡桃棕标题 + 橄榄/陶土点缀，暖木调、生活方式",
+  "poster": false,
+  "colors": {
+    "navy": "5A3A22",
+    "blue": "C88A4B",
+    "teal": "6E7A3E",
+    "amber": "B85C38",
+    "ink": "2B211B",
+    "muted": "6E6258",
+    "border": "E3D7C6",
+    "card": "F3EBDD",
+    "white": "FFFFFF",
+    "d_bg": "261A13",
+    "d_bg2": "4A3020",
+    "d_ink": "F7EFE4",
+    "d_sub": "EBDCCB",
+    "d_foot": "CBB7A1",
+    "wm": "D9C6AE",
+    "bg1": "FFFFFF",
+    "bg2": "F7F1E6",
+    "cover_ghost": "4A3020"
+  },
+  "title_marker": {
+    "enabled": false,
+    "form": "无左侧竖色标；标题区只有橄榄短强调线 96×2（与页眉细线同位）"
+  },
+  "header_band": {
+    "enabled": true,
+    "form": "页眉分隔线（整宽细线 1pt）"
+  },
+  "cover_composition": "封面",
+  "type_families": {
+    "title": {
+      "cn": "Noto Sans SC",
+      "en": "Times New Roman"
+    },
+    "numbers": {
+      "en": "Times New Roman"
+    }
+  }
+}
