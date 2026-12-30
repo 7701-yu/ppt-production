@@ -3,7 +3,7 @@
 ## 当前状态：v2.6.7 已推送（2026-12-30）
 
 - 仓库：`https://github.com/7701-yu/ppt-production`（公开），默认分支 `main`。
-- 本次提交（v2.6.7）：新增四份母版气质文件 `ppt-production/assets/masters/palettes/{standard,charcoal-orange,midcentury-walnut,retro-garage}.json`（色值 `colors` 18 个 token 键 + 四组开关：`title_marker.enabled` 标题标记 / `header_band.enabled` 页眉带 / `cover_composition` 封面构图名 / `type_families` 标题与数字字族）；`scripts/build_master_asset.py` 加 `--palette <名称>` 按气质文件切配色与开关（`--list-palettes`，优先级 `tokens.json` > `--palette` > 默认 `TOKENS`）；四份现役母版 pptx 未改动（哈希不变：retro-garage `72938421…3009F`、standard `8C063267…`、charcoal-orange `19FC96BE…`、midcentury-walnut `01D7BF58…`）；`kernel/masters.md` 新增 §1.3；README / `SKILL.md` / `CHANGELOG.md` 同步。
+- 本次提交（v2.6.7）：新增四份母版气质文件 `ppt-production/assets/masters/palettes/{standard,charcoal-orange,midcentury-walnut,retro-garage}.json`（色值 `colors` 18 个标准 token 键、charcoal-orange 另带 `yellow` 附加点缀键 + 四组开关：`title_marker.enabled` 标题标记 / `header_band.enabled` 页眉带 / `cover_composition` 封面构图名 / `type_families` 标题与数字字族）；`scripts/build_master_asset.py` 加 `--palette <名称>` 按气质文件切配色与开关（`--list-palettes`，优先级 `tokens.json` > `--palette` > 默认 `TOKENS`）；四份现役母版 pptx 未改动（哈希不变：retro-garage `72938421…3009F`、standard `8C063267…`、charcoal-orange `19FC96BE…`、midcentury-walnut `01D7BF58…`）；`kernel/masters.md` 新增 §1.3；README / `SKILL.md` / `CHANGELOG.md` 同步。
 - 历史：v2.6.6（版式样张 `make_master_previews.py` 与 `previews/`）；v2.6.5（归档脚本库根同步自检、页眉单标记、密排×6 行距 68、P5 中段换底、封面年份只一次、retro-garage v12）；v2.6.4（图形语义表、四份母版随包）；v2.6.3（撤回出边、留白 1.15–1.6、新封面版式）；v2.4.1（首发表）。
 - 标签：`v2.6.7`。
 - 校验：`MANIFEST-v2.6.7.txt`（逐文件 SHA256 + 字节数，不含自身与 .git）。

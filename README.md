@@ -95,7 +95,7 @@ foreach ($n in 'scene-derive','text-review','visual-review') {
    - `midcentury-walnut-master.pptx` 暖胡桃中古家居——家居、生活方式、暖木调。
    题目不匹配任何一份时新建项目专用母版（派生母版必删与本题材无关的主题版式，图形与版式名一起删）。
    每份母版配**版式样张**——母版是 0 页模板（只带版式），单独打开看不到任何页面；看样张就知道目录 / 章节页 / 收尾 / 正文各变体长什么样：`ppt-production/assets/masters/previews/<母版名>/contact-sheet.png`（拼图，带版式名）与 `<母版名>-layouts.pptx`（样张册，每版式 1 页）。示例文字只示版式结构、不是内容。
-   每份母版另配一份**气质文件**（`ppt-production/assets/masters/palettes/<名称>.json`）：色值 `colors`（18 个 token 键）+ 四组开关——`title_marker.enabled` 标题标记（有/无）、`header_band.enabled` 页眉带（有/无）、`cover_composition` 封面构图名（`封面` / `封面｜四缸条` / `封面｜定妆照`）、`type_families` 标题与数字字族。用 `python scripts/build_master_asset.py <输出目录> --palette <名称>` 即可按该气质重建配色（`--list-palettes` 列出四份；优先级 `tokens.json` > `--palette` > 内置默认）。现役四份母版 pptx 不因气质文件改动（`kernel/masters.md` §1.3）。
+   每份母版另配一份**气质文件**（`ppt-production/assets/masters/palettes/<名称>.json`）：色值 `colors`（18 个标准 token 键；charcoal-orange 另带附加点缀键 `yellow` = `#FFC53D`）+ 四组开关——`title_marker.enabled` 标题标记（有/无）、`header_band.enabled` 页眉带（有/无）、`cover_composition` 封面构图名（`封面` / `封面｜四缸条` / `封面｜定妆照`）、`type_families` 标题与数字字族。用 `python scripts/build_master_asset.py <输出目录> --palette <名称>` 即可按该气质重建配色（`--list-palettes` 列出四份；优先级 `tokens.json` > `--palette` > 内置默认）。现役四份母版 pptx 不因气质文件改动（`kernel/masters.md` §1.3）。
 4. 素材库与唯一母版库默认在 `~/DesignAssets`（母版库 `~/DesignAssets/masters`，可用环境变量 `PPT_MASTER_LIBRARY` 或 `archive_master.py --library` 改道）；office-mcp 回退路径默认 `~/.minimax/mcp/office-mcp/server.py`（环境变量 `OFFICE_MCP_SERVER` 可覆盖）。换成你的目录即可，详见 §5。
 
 ## 4. 子智能体怎么配合

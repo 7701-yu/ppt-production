@@ -8,7 +8,7 @@
     "navy": "14171C",
     "blue": "FF6A3D",
     "teal": "F4501F",
-    "amber": "FFC53D",
+    "amber": "FF6A3D",
     "ink": "12161C",
     "muted": "5B6472",
     "border": "E2E6EB",
@@ -22,7 +22,8 @@
     "wm": "3A2A20",
     "bg1": "FFFFFF",
     "bg2": "F4F6F8",
-    "cover_ghost": "252B33"
+    "cover_ghost": "252B33",
+    "yellow": "FFC53D"
   },
   "title_marker": {
     "enabled": true,
