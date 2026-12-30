@@ -1,12 +1,12 @@
-# ppt-production · 中文 PPT 全流程生产技能（v2.6.5）
+# ppt-production · 中文 PPT 全流程生产技能（v2.6.6）
 
 一套面向中文演示文稿的 Agent 技能包：把 PPT 当成「有闸门的交付物」——先冻结内容，再冻结视觉，最后才批量生成；母版优先（先有母版资产，页面只写文字），宿主逐页渲染复核（默认 WPS 演示）。
 
 包内另附 3 个可选协作子智能体（`agents/`）：`scene-derive`（只读场景推导）、`text-review`（只读文本审校）、`visual-review`（只读视觉审稿）。**技能本体已自包含**：即使宿主不支持自定义子智能体，只拷 `ppt-production/` 目录也能跑（见 §4）。
 
-- 版本：v2.6.5（2026-12-30）
+- 版本：v2.6.6（2026-12-30）
 - 技能根：`ppt-production/`（可直接放进 `~/.agents/skills/`）
-- 校验清单：`MANIFEST-v2.6.5.txt`（逐文件 SHA256 + 字节数）
+- 校验清单：`MANIFEST-v2.6.6.txt`（逐文件 SHA256 + 字节数）
 - 许可证：`LICENSE`（MIT，版权人 `ppt-production contributors`）
 - 第三方署名：`THIRD-PARTY-NOTICES.md`（改写自 PPT Master v8.2.0 的文件清单与 MIT 全文）
 
@@ -35,12 +35,13 @@
 ## 2. 目录结构
 
 ```text
-ppt-production/                 技能本体（v2.6.5，单拷这个目录即可用）
+ppt-production/                 技能本体（v2.6.6，单拷这个目录即可用）
 ├─ SKILL.md                    入口：优先级 / 流程地图 / 八类硬闸门 / 创意方向关口 / 文件地图
 ├─ LICENSE                     MIT 全文
 ├─ CHANGELOG.md                版本史 + 回滚说明
 ├─ THIRD-PARTY-NOTICES.md      第三方来源、逐文件改动说明与 MIT 全文
 ├─ assets/masters/            四份母版：retro-garage-master（v12 复古机车，14 版式）/ standard-master（通用冷白）/ charcoal-orange-master（炭黑橙）/ midcentury-walnut-master（暖胡桃）
+├─ assets/masters/previews/    四份母版的版式样张（每份 contact-sheet.png 拼图 + <母版名>-layouts.pptx 样张册）
 ├─ kernel/                     18 个内核规则文件 + styles/（_index.md + 9 个风格叶子）
 ├─ cases/                      _index.md、medical-academic.md（历史案例，非默认）
 ├─ references/                 creative-director.md（创意总监）、scene-derive.md、text-subagent.md、visual-subagent.md、first-of-kind.md
@@ -92,6 +93,7 @@ foreach ($n in 'scene-derive','text-review','visual-review') {
    - `charcoal-orange-master.pptx` 炭黑 + 活力橙，力量 / 活动向——运动、活动、年轻向汇报。
    - `midcentury-walnut-master.pptx` 暖胡桃中古家居——家居、生活方式、暖木调。
    题目不匹配任何一份时新建项目专用母版（派生母版必删与本题材无关的主题版式，图形与版式名一起删）。
+   每份母版配**版式样张**——母版是 0 页模板（只带版式），单独打开看不到任何页面；看样张就知道目录 / 章节页 / 收尾 / 正文各变体长什么样：`ppt-production/assets/masters/previews/<母版名>/contact-sheet.png`（拼图，带版式名）与 `<母版名>-layouts.pptx`（样张册，每版式 1 页）。示例文字只示版式结构、不是内容。
 4. 素材库与唯一母版库默认在 `~/DesignAssets`（母版库 `~/DesignAssets/masters`，可用环境变量 `PPT_MASTER_LIBRARY` 或 `archive_master.py --library` 改道）；office-mcp 回退路径默认 `~/.minimax/mcp/office-mcp/server.py`（环境变量 `OFFICE_MCP_SERVER` 可覆盖）。换成你的目录即可，详见 §5。
 
 ## 4. 子智能体怎么配合
@@ -122,7 +124,7 @@ foreach ($n in 'scene-derive','text-review','visual-review') {
 | Microsoft Office（PowerPoint，**可选**） | 跨软件兼容核对：`render_pptx_wps.py --engine office`（内部调 `render_pptx.ps1`） | 本机已装 Office16（16.0.20326.20158） | **没有 MS Office 也能跑完整流程**；`render_pptx.ps1 -OfficeExe "<你的 POWERPNT.EXE>"` 可指定路径。注意本机 Office 的 SmartArt 引擎不可用（`Application.SmartArtLayouts` 报 `Object does not exist`），SmartArt 只能用 WPS 生成 |
 | office-mcp `server.py`（可选） | `verify_master_inheritance.py` 在 WPS 不可用时的渲染回退 | 默认 `~/.minimax/mcp/office-mcp/server.py`（环境变量 `OFFICE_MCP_SERVER` 可覆盖） | 可选：默认走 WPS（`PPT_RENDER_ENGINE=auto`），office-mcp 只是回退；两者都没有时脚本只跑 XML 检查并提示 |
 | `image-generation:image-generation` 技能 | 找不到现成素材时主线自绘示意图 / 图标 | MCode 技能 | 换宿主自带的文生图 / 绘图工具；规则只要求主线直接生成并标「示意图」，不委派画图子智能体 |
-| 素材库 `~/DesignAssets` | 母版 `masters/`、模板 `templates/catalog.json`、素材 `manifest.json`、检索 / 入库脚本 | 作者本机私有素材库，**未打进本包**；**四份母版（`retro-garage-master` v11 / `standard-master` / `charcoal-orange-master` / `midcentury-walnut-master`）例外，随包在 `ppt-production/assets/masters/`** | 建自己的素材库（或直接用默认路径 `~/DesignAssets`）；母版库可用 `PPT_MASTER_LIBRARY` / `--library` 改道；可用 `scripts/build_master_asset.py` 生成 `<素材库>\masters\standard-master.pptx` 作起点（默认母版名保留，或在 `kernel/masters.md` 登记你的母版） |
+| 素材库 `~/DesignAssets` | 母版 `masters/`、模板 `templates/catalog.json`、素材 `manifest.json`、检索 / 入库脚本 | 作者本机私有素材库，**未打进本包**；**四份母版（`retro-garage-master` v12 / `standard-master` / `charcoal-orange-master` / `midcentury-walnut-master`）例外，随包在 `ppt-production/assets/masters/`** | 建自己的素材库（或直接用默认路径 `~/DesignAssets`）；母版库可用 `PPT_MASTER_LIBRARY` / `--library` 改道；可用 `scripts/build_master_asset.py` 生成 `<素材库>\masters\standard-master.pptx` 作起点（默认母版名保留，或在 `kernel/masters.md` 登记你的母版） |
 | Python 3 + `python-pptx` | `scripts/*.py` | 本机 Python 3.12 + python-pptx 1.0.2 | `pip install python-pptx`；其余依赖见各脚本 import |
 | Pillow | `scripts/aesthetic_check.py` 的字体度量（找不到字体时自动退化为估算） | 本机 Pillow 13.0.0 | `pip install pillow`；不装也能跑，只是文本测量退化为「全角 1.0em / 半角 0.5em」估算 |
 | Windows PowerShell 5.1 | `scripts/render_pptx.ps1` | Windows | Linux / macOS 改用等效的 PowerPoint / LibreOffice 导出脚本 |
@@ -151,9 +153,9 @@ Agent 会按 `SKILL.md` 的流程地图走：
 
 ## 7. 版本、备份与回滚
 
-- 当前：`ppt-production` **v2.6.5**（2026-12-30）。版本史与权威位置对照见 `ppt-production/CHANGELOG.md`。
+- 当前：`ppt-production` **v2.6.6**（2026-12-30）。版本史与权威位置对照见 `ppt-production/CHANGELOG.md`。
 - 变更前备份（v2.3.1 改动前）：技能目录 zip `ppt-production-v2.3.0-2026-12-27.zip`（v2.3.0 全量，171,004 字节，存于任务 artifacts `fe5b4041-PPT-技能母版归档规则\`，未随包上传）；v2.3.0 及更早的备份记录见 `CHANGELOG.md` 对应条目。
-- 一致性：`MANIFEST-v2.6.5.txt` 记录本包每个文件的 SHA256 与字节数；`ppt-production/` 与作者本机 `~/.agents/skills/ppt-production`（v2.6.5，49 个文件，含 `LICENSE`，排除 `__pycache__`）+ `assets/masters/` 四份母版逐文件哈希一致；`agents/*/agent.md` 的提示词正文与本机注册版一致，但**路径写法已脱敏**（`~/DesignAssets`、`~/.agents/skills/...`），因此与 `~/.minimax/agents/<name>/agent.md` 不是逐字节相同。
+- 一致性：`MANIFEST-v2.6.6.txt` 记录本包每个文件的 SHA256 与字节数；`ppt-production/` 与作者本机 `~/.agents/skills/ppt-production`（v2.6.6，50 个文件，含 `LICENSE` 与 `scripts/make_master_previews.py`，排除 `__pycache__`）+ `assets/masters/` 四份母版与 `previews/` 样张逐文件哈希一致；`agents/*/agent.md` 的提示词正文与本机注册版一致，但**路径写法已脱敏**（`~/DesignAssets`、`~/.agents/skills/...`），因此与 `~/.minimax/agents/<name>/agent.md` 不是逐字节相同。
 - 升级：覆盖 `ppt-production/` 前先备份旧版；改 `kernel/` / `cases/` 规则时同步更新 `CHANGELOG.md` 并重新生成清单。
 
 ## 8. 已知限制
