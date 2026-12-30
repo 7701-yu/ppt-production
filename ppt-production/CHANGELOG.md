@@ -1,5 +1,21 @@
 # CHANGELOG · ppt-production
 
+## 2.6.5 / 2026-12-30
+
+**归档脚本修复 + 母版层「页眉单标记 / 密排紧凑」+ 正向要求「中段换底 / 封面年份只一次」（豆包石英表成稿视觉评审后的收口）。**
+
+- **修 `scripts/archive_master.py`**：旧版只写 `_history` 与 INDEX，**从不更新母版库根**，却打印 `copied: true`（v2.6.3 v11、v2.6.4 quartz v3 两次都出现「报 copied 但库根还是旧版」）。现在归档后脚本自己执行：把归档副本复制到 `<library>/<slug>.pptx` → 复算库根 SHA256 → 与归档副本比对，一致才成功并把 `root` / `root_sha256` / `root_synced` 写进 `RESULT_JSON`；不一致直接非零退出。归档时另打印「已同步母版库根：…（哈希与归档副本一致）」。
+- **母版构建规则**（`scripts/build_master_asset.py`）：
+  - `_band` 海报方向页眉**只留竖条一个标记**——删掉「标题基线」细线（旧版竖条 + 下划线是双标记，CB750 早期即被否）；标题不双标记写进构建规则，所有 poster 母版重建都生效。
+  - `正文｜密排×6` 行距 **88 → 68**（紧凑档 64–72）、块在内容区垂直居中（行起 200，行线 y+56，占位高 54）；配套口径：单行短语走紧凑档，若每条要多行说明则每条补一句 12–14pt 说明句。
+- **`retro-garage-master` 升 v12**：按新规则重建（14 版式不变），`MASTER_RESULT: PASS`，`_history/2026-12-30_retro-garage-master_v12.pptx`，SHA256 `72938421BF23E580877CCDAD28536A9837A4BB322DB4A99C933E98C81173009F`；归档后由修复版脚本自动同步库根并复核一致（`root_synced: true`）。仓库 `assets/masters/retro-garage-master.pptx` 同步为 v12。
+- **`quartz-lab-master` 升 v4**：沿用 `build_quartz_v4.py`（豆包项目 `_work/quartz-master-build/`，继承 v3 已删 `封面｜四缸条` / `封面｜定妆照`）按新规则重建：页眉只剩黄铜竖条（无青下划线）、密排紧凑；`MASTER_RESULT: PASS`，`_history/2026-12-30_quartz-lab-master_v4.pptx`，SHA256 `29A4F70BDDFF72D068C540B156896259420B14C5EFDAB028E006BF5227E135EC`，库根 `root_synced: true`。实测库根包含「标题基线」的版式数 0、密排行线顶 256/324pt（= 行起 200 + 68）。
+- **正向判据**（`kernel/render-qa.md` §3.2）：新增 **P5 中段换底**——中段（封面与收尾之间）每 3 页至少 1 页换底（浅色块底 / 满幅图 / 深色），不得连续 4 页以上同一底色。
+- **封面年份规则**（`references/creative-director.md` §3②、`kernel/qa-check.md` §9）：**大年份全页只出现一次**，副题 / 标题含年份须删掉年份只留月日或事件。
+- **`kernel/qa-check.md` §9**：加「封面大年份只出现一次」「版式名与视觉密度一致」「中段换底（P5）」「标题不双标记」。
+- **`kernel/masters.md`**：`retro-garage` 当前版本改 v12 并记 v2.6.5 构建规则；`SKILL.md`、README、`MANIFEST-v2.6.5.txt` 同步。
+- 豆包石英表成稿（`石英表介绍-8页-2026-12-30.pptx`）记录在案：`aesthetic_check` H=0/S=0；成稿视觉评审遗留两条内容项不属本技能发布——P4「日差 ±0.2 秒 / 月差 ±5 秒」口径未注明（需台账 / 页脚补「厂方标称」或只留日差一项）；该稿基于 quartz v2 母版，未按 v4 重出。
+
 ## 2.6.4 / 2026-12-30
 
 **版式语义防线 + 随包母版补全（豆包第三方试跑「石英表」暴露的语义盲区）。**

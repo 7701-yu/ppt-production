@@ -1,12 +1,12 @@
-# ppt-production · 中文 PPT 全流程生产技能（v2.6.4）
+# ppt-production · 中文 PPT 全流程生产技能（v2.6.5）
 
 一套面向中文演示文稿的 Agent 技能包：把 PPT 当成「有闸门的交付物」——先冻结内容，再冻结视觉，最后才批量生成；母版优先（先有母版资产，页面只写文字），宿主逐页渲染复核（默认 WPS 演示）。
 
 包内另附 3 个可选协作子智能体（`agents/`）：`scene-derive`（只读场景推导）、`text-review`（只读文本审校）、`visual-review`（只读视觉审稿）。**技能本体已自包含**：即使宿主不支持自定义子智能体，只拷 `ppt-production/` 目录也能跑（见 §4）。
 
-- 版本：v2.6.4（2026-12-30）
+- 版本：v2.6.5（2026-12-30）
 - 技能根：`ppt-production/`（可直接放进 `~/.agents/skills/`）
-- 校验清单：`MANIFEST-v2.6.4.txt`（逐文件 SHA256 + 字节数）
+- 校验清单：`MANIFEST-v2.6.5.txt`（逐文件 SHA256 + 字节数）
 - 许可证：`LICENSE`（MIT，版权人 `ppt-production contributors`）
 - 第三方署名：`THIRD-PARTY-NOTICES.md`（改写自 PPT Master v8.2.0 的文件清单与 MIT 全文）
 
@@ -35,12 +35,12 @@
 ## 2. 目录结构
 
 ```text
-ppt-production/                 技能本体（v2.6.4，单拷这个目录即可用）
+ppt-production/                 技能本体（v2.6.5，单拷这个目录即可用）
 ├─ SKILL.md                    入口：优先级 / 流程地图 / 八类硬闸门 / 创意方向关口 / 文件地图
 ├─ LICENSE                     MIT 全文
 ├─ CHANGELOG.md                版本史 + 回滚说明
 ├─ THIRD-PARTY-NOTICES.md      第三方来源、逐文件改动说明与 MIT 全文
-├─ assets/masters/            四份母版：retro-garage-master（v11 复古机车，14 版式）/ standard-master（通用冷白）/ charcoal-orange-master（炭黑橙）/ midcentury-walnut-master（暖胡桃）
+├─ assets/masters/            四份母版：retro-garage-master（v12 复古机车，14 版式）/ standard-master（通用冷白）/ charcoal-orange-master（炭黑橙）/ midcentury-walnut-master（暖胡桃）
 ├─ kernel/                     18 个内核规则文件 + styles/（_index.md + 9 个风格叶子）
 ├─ cases/                      _index.md、medical-academic.md（历史案例，非默认）
 ├─ references/                 creative-director.md（创意总监）、scene-derive.md、text-subagent.md、visual-subagent.md、first-of-kind.md
@@ -87,7 +87,7 @@ foreach ($n in 'scene-derive','text-review','visual-review') {
 1. 只拷 `ppt-production/` 到宿主的 skill 目录（或把 `SKILL.md` + `kernel/` 作为上下文入口加载）。**没有自定义子智能体也能工作**：`references/` 里有三份回退提示词；没有 `scene-derive` 时主线按 `kernel/scene-derivation.md` §1 自判。
 2. `agents/` 里的 `agent.md` 是 MCode 格式（frontmatter 含 `x-mavis`、`model: minimax/MiniMax-M4`、`tools` 列表等）；其它宿主**只取 `---` 之后的正文提示词**，按自己的子智能体格式包装并只给只读工具。
 3. **母版从仓库取**：仓库随包发布四份母版 `ppt-production/assets/masters/`，第三方环境先把它们复制到 `~/DesignAssets/masters/`，再按 `kernel/masters.md` 的库根路径使用（不复制就卡在「选母版」一步）。四份的气质与适用题材：
-   - `retro-garage-master.pptx`（v11，14 版式）复古机车车库（暖纸 + 赛车红 + 黄铜）——年代 / 机械 / 工业 / 老物件的复古叙事题；**注意 `封面｜四缸条`（四气筒）与 `封面｜定妆照`（机车照）是机车专属图形，不跨题材复用**（`masters.md` §1.2）。
+   - `retro-garage-master.pptx`（v12，14 版式）复古机车车库（暖纸 + 赛车红 + 黄铜）——年代 / 机械 / 工业 / 老物件的复古叙事题；**注意 `封面｜四缸条`（四气筒）与 `封面｜定妆照`（机车照）是机车专属图形，不跨题材复用**（`masters.md` §1.2）。
    - `standard-master.pptx` 通用冷白，无题材专属图形——通用题（候选之一，不默认）。
    - `charcoal-orange-master.pptx` 炭黑 + 活力橙，力量 / 活动向——运动、活动、年轻向汇报。
    - `midcentury-walnut-master.pptx` 暖胡桃中古家居——家居、生活方式、暖木调。
@@ -151,9 +151,9 @@ Agent 会按 `SKILL.md` 的流程地图走：
 
 ## 7. 版本、备份与回滚
 
-- 当前：`ppt-production` **v2.6.4**（2026-12-30）。版本史与权威位置对照见 `ppt-production/CHANGELOG.md`。
+- 当前：`ppt-production` **v2.6.5**（2026-12-30）。版本史与权威位置对照见 `ppt-production/CHANGELOG.md`。
 - 变更前备份（v2.3.1 改动前）：技能目录 zip `ppt-production-v2.3.0-2026-12-27.zip`（v2.3.0 全量，171,004 字节，存于任务 artifacts `fe5b4041-PPT-技能母版归档规则\`，未随包上传）；v2.3.0 及更早的备份记录见 `CHANGELOG.md` 对应条目。
-- 一致性：`MANIFEST-v2.6.4.txt` 记录本包每个文件的 SHA256 与字节数；`ppt-production/` 与作者本机 `~/.agents/skills/ppt-production`（v2.6.4，49 个文件，含 `LICENSE`，排除 `__pycache__`）+ `assets/masters/` 四份母版逐文件哈希一致；`agents/*/agent.md` 的提示词正文与本机注册版一致，但**路径写法已脱敏**（`~/DesignAssets`、`~/.agents/skills/...`），因此与 `~/.minimax/agents/<name>/agent.md` 不是逐字节相同。
+- 一致性：`MANIFEST-v2.6.5.txt` 记录本包每个文件的 SHA256 与字节数；`ppt-production/` 与作者本机 `~/.agents/skills/ppt-production`（v2.6.5，49 个文件，含 `LICENSE`，排除 `__pycache__`）+ `assets/masters/` 四份母版逐文件哈希一致；`agents/*/agent.md` 的提示词正文与本机注册版一致，但**路径写法已脱敏**（`~/DesignAssets`、`~/.agents/skills/...`），因此与 `~/.minimax/agents/<name>/agent.md` 不是逐字节相同。
 - 升级：覆盖 `ppt-production/` 前先备份旧版；改 `kernel/` / `cases/` 规则时同步更新 `CHANGELOG.md` 并重新生成清单。
 
 ## 8. 已知限制
@@ -163,7 +163,7 @@ Agent 会按 `SKILL.md` 的流程地图走：
 - 母版几何（v2.4.0 / v2.4.1，历史；现役 retro-garage 见上）：三份现役母版升 v3——封面标题 36pt / 520pt 框（≤13 个全角字留 ≥10% 余量）、表注 15pt 高 / 9pt 字、收尾页页码与正文页对齐；charcoal-orange 另升 v4，把目录号从 `#FF6A3D` 调深到 `#F4501F`（20pt 大字 WCAG 3.49:1）。母版本体不在包内，新用户用 `scripts/build_master_asset.py` 生成即得到同样几何。
 - 只读自检（v2.4.0）：`aesthetic_check.py` 新增 5 类检查与 `selftest`；文本宽度与墨迹是**估算值**，比 WPS 实际排版宽约 1%（宁可误报不漏报），报 0 不等于视觉通过。
 - 母版字体与标题区：v2.3.0 已把本机两份现役母版（standard-master / charcoal-orange-master）的主题与全部 run 级中文字体改成 **Noto Sans SC**（西文 Times New Roman，包内微软雅黑 0 处），并把目录与四个正文版式的标题区从整幅大色块改成「标题色标 + 细线 + 短强调线 + 留白」；`scripts/build_master_asset.py` 的默认版式同步改成同样的轻标题区。母版本体不在包内，新用户用 `build_master_asset.py` 生成即可。
-- 母版资产：**v2.6.4 起四份母版随包发布**（`ppt-production/assets/masters/`：`retro-garage-master` v11 / `standard-master` / `charcoal-orange-master` / `midcentury-walnut-master`，第三方环境复制到 `~/DesignAssets/masters/` 即用；`retro-garage-master` 14 版式，含两个封面概念 `封面｜四缸条` / `封面｜定妆照`——机车专属图形，不跨题材复用；旧版 `封面｜全幅标题` 已移除）。其余母版与素材库不在包内：默认母版名 `standard-master` / `charcoal-orange-master` 及素材库检索脚本属于作者本机 `DesignAssets`；新用户需自备或用 `scripts/build_master_asset.py` 生成。
+- 母版资产：**v2.6.4 起四份母版随包发布**（`ppt-production/assets/masters/`：`retro-garage-master` v12（v2.6.5 页眉单标记 + 密排紧凑）/ `standard-master` / `charcoal-orange-master` / `midcentury-walnut-master`，第三方环境复制到 `~/DesignAssets/masters/` 即用；`retro-garage-master` 14 版式，含两个封面概念 `封面｜四缸条` / `封面｜定妆照`——机车专属图形，不跨题材复用；旧版 `封面｜全幅标题` 已移除）。其余母版与素材库不在包内：默认母版名 `standard-master` / `charcoal-orange-master` 及素材库检索脚本属于作者本机 `DesignAssets`；新用户需自备或用 `scripts/build_master_asset.py` 生成。
 - 真机渲染默认依赖 Windows + **WPS 演示**（`scripts/render_pptx_wps.py`）；**用什么应用做就用什么应用核对**，MS Office 只在用 Office 制作或需要跨软件对照时用（`--engine office`，可选项）。WPS 自动化**不是无窗口的**：`/Automation` 会拉起一个可见的「WPS 演示」窗口，`app.Visible` 不能设为 False。两个宿主都没有时无法满足 Gate 4 硬闸门，只能降级并在交付说明写明。
 - **内容性图示默认用原生形状组合**（`scripts/figure_builder.py` 或自写原生形状，字体 / 颜色 / 节点数 / 间距全可控）。**SmartArt（智能图形）只是可选补充**：只在用户明确要求、或快速原型且版式默认节点数刚好合适时用；用前必须先把主题字体改成 Noto Sans SC（SmartArt 文字只随主题字体，run 级声明不生效），并在交付说明写明用了哪个版式及版式限制。实测限制：WPS COM 可插入 134 个中文版式并改节点文字，但**不能加节点**、**不能设配色与快速样式**；本机 MS Office 的 SmartArt 引擎不可用（能打开并渲染，改文字 E_FAIL）；python-pptx 无 SmartArt API（往返保存零丢件）。
 - WPS 渲染与 Office 的已知差异：深色版式的线性渐变背景两边渲染不同（Office 有斜向亮带，WPS 更平）；字体一致无回落。WPS 新建稿的主题字体默认是 **Arial + 微软雅黑**，必须先改成项目字体。

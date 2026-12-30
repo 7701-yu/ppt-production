@@ -179,13 +179,24 @@ def main():
 
     # 回验：归档文件哈希 == 源文件哈希
     ok_hash = sha256(target) == digest
+    if not ok_hash:
+        sys.exit("归档文件哈希与源不一致")
+
+    # v2.6.5：把该版本同步到母版库根可用文件 <lib>/<slug>.pptx，并由脚本自己复验库根哈希
+    # （旧版只写 _history 与 INDEX，库根靠人工复制；输出 copied:true 容易被误读为库根已同步）
+    root = os.path.join(lib, a.slug + ".pptx")
+    shutil.copyfile(target, root)
+    root_hash = sha256(root)
+    root_ok = (root_hash == digest)
     print("RESULT_JSON:" + __import__("json").dumps({
         "archived": name, "copied": copied, "sha256": digest,
         "hash_matches_source": ok_hash, "index": index_path,
-        "library": lib,
+        "library": lib, "root": root, "root_sha256": root_hash,
+        "root_synced": root_ok,
     }, ensure_ascii=False))
-    if not ok_hash:
-        sys.exit("归档文件哈希与源不一致")
+    if not root_ok:
+        sys.exit("库根同步失败：%s 的 SHA256（%s）与归档副本（%s）不一致" % (root, root_hash, digest))
+    print("已同步母版库根：%s（哈希与归档副本一致）" % root)
 
 
 if __name__ == "__main__":

@@ -283,9 +283,9 @@ def _band(layout, T):
     C = T["c"]
     if T.get("poster"):
         # v2.6.1 海报方向：只留红竖条做标识；黄铜细线做「标题基线」，与竖条不同高；删整宽细线
+        # v2.6.5：标题不双标记——删掉「标题基线」细线（竖条已足够定位），页眉只留竖条一个标记
         put(layout,
-            shape("rect", "标题色标", 60, 44, 5, 40, fill=C["amber"]),
-            shape("rect", "标题基线", 76, 90, 84, 1.5, fill=C["teal"]))
+            shape("rect", "标题色标", 60, 44, 5, 40, fill=C["amber"]))
         return
     put(layout,
         shape("rect", "标题色标", 60, 44, 5, 40, fill=C["amber"]),
@@ -531,17 +531,18 @@ def layout_dense(layout, T):
     if T.get("poster"):
         # v2.6.1：行距收紧（112 → 88），底线改 0.75pt 墨线
         # v2.6.2 返工：删每列末条悬空尾线（row 2，y=366）——行线只作行间分隔
+        # v2.6.5：密排要真密——行距 88 → 68（紧凑档 64–72 取 68），块在内容区垂直居中（行起 200）
         for i in range(6):
             col, row = i % 2, i // 2
             x = 60 + col * 432
-            y = 190 + row * 88
+            y = 200 + row * 68
             if row < 2:
-                put(layout, shape("rect", "密排行线%d" % (i + 1), x, y + 60, 400, 0.75, fill=C["ink"]))
+                put(layout, shape("rect", "密排行线%d" % (i + 1), x, y + 56, 400, 0.75, fill=C["ink"]))
             put(layout,
                 shape("rect", "密排号底%d" % (i + 1), x, y, 30, 20, fill=C["card"]),
                 shape("rect", "密排序号%d" % (i + 1), x, y, 30, 20, text="%02d" % (i + 1), size=10,
                       color=C["blue"], bold=True, align="c"),
-                placeholder(10 + i, "body", "密排%d" % (i + 1), x + 40, y - 4, 360, 58, 15, C["ink"],
+                placeholder(10 + i, "body", "密排%d" % (i + 1), x + 40, y - 4, 360, 54, 15, C["ink"],
                             spacing=1.25, anchor="t"))
         return
     for i in range(6):
