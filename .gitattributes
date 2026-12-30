@@ -1,0 +1,3 @@
+# 文本统一 LF 存储与检出，保证 MANIFEST 的 SHA256 在任意平台一致
+* text=auto eol=lf
+*.pptx binary
